@@ -1,6 +1,14 @@
 <?xml version="1.0" ?>
 <sdf version="1.7">
   <world name="default">
+    <!-- The physics step must stay at 1 ms or smaller: the pushrod coupling of the wings and the
+         tail servos of the bird2 plugins are tuned for it. -->
+    <physics type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1</real_time_factor>
+      <real_time_update_rate>1000</real_time_update_rate>
+    </physics>
+
     <include>
       <uri>model://ground_plane</uri>
     </include>

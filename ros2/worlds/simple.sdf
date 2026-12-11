@@ -1,0 +1,84 @@
+<?xml version="1.0" ?>
+<!-- Gazebo Harmonic world for bird2 (port of worlds/simple.world).
+     The physics step must stay at 1 ms or smaller: the pushrod coupling of the wings and the
+     tail servos are tuned for it. -->
+<sdf version="1.9">
+  <world name="default">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+      <real_time_update_rate>1000</real_time_update_rate>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.8 0.8 0.8 1</ambient>
+            <diffuse>0.8 0.8 0.8 1</diffuse>
+            <specular>0.8 0.8 0.8 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <include>
+      <uri>model://bird2</uri>
+      <name>bird2</name>
+      <pose>0 0 1 0 0 0</pose>
+    </include>
+
+    <!-- Camera rig: an empty model that sits at the bird, level, turned to its heading.  The camera
+         of the Gazebo window follows it from behind (ros2/src/chase_camera_system.cpp), so the bird
+         can be flown like in a game.  "chase:=false" on the launch command line, or
+         <enabled>false</enabled> here, leaves the camera of the window free. -->
+    <model name="bird2_chase_camera">
+      <static>true</static>
+      <pose>0 0 1.15 0 0 0</pose>
+      <link name="rig"/>
+      <plugin filename="bird2_chase_camera_system" name="bird2_gz::ChaseCameraSystem">
+        <target>bird2</target>
+        <distance>2.6</distance>
+        <height>0.8</height>
+        <look_up>0.15</look_up>
+        <turn_time>0.35</turn_time>
+        <gain>1.0</gain>
+        <enabled>true</enabled>
+        <topic_namespace>bird2</topic_namespace>
+      </plugin>
+    </model>
+  </world>
+</sdf>

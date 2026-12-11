@@ -1,0 +1,8 @@
+Gazebo Harmonic flights of 2026-12-11 (Ubuntu 24.04 under WSL 2), from the per-wingbeat log of the lift_drag system.
+segment; wingbeats; frequency [Hz]; airspeed [m/s]; pitch up [deg]; electrical power [W]; lift [N]; thrust [N]; climb rate [m/s]
+height hold, level (run 2, 8 .. 28 s); 159; 7.93; 10.51; 5.46; 25.7; 3.97; 0.07; +0.01
+height hold, level (run 3, 9 .. 16 s); 55; 7.91; 10.50; 5.39; 25.6; 3.98; 0.07; -0.01
+8.5 Hz by hand (run 3, 20 .. 45 s); 213; 8.50; 10.77; 6.43; 29.5; 3.97; 0.16; +0.25
+10 Hz by hand (run 3, 50 .. 70 s); 200; 10.00; 11.49; 8.32; 38.4; 3.97; 0.35; +0.74
+stick back, climb command (run 4, 18.5 .. 32.5 s); 140; 10.00; 11.43; 8.12; 39.0; 4.03; 0.33; +0.64
+height hold, level (run 4, 50 .. 71 s); 166; 7.92; 10.50; 5.44; 25.6; 3.97; 0.07; -0.00

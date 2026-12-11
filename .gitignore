@@ -30,3 +30,17 @@
 *.exe
 *.out
 *.app
+
+# Local tooling and build output (ornithopter-v2)
+.tools/
+build/
+build-*/
+out/
+__pycache__/
+*.pyc
+
+# Local progress dashboard, check output, work report and previews (not part of the repo)
+dashboard/
+results/check/
+REPORT.md
+Claude outputs/

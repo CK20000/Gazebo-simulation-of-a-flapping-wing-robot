@@ -1,0 +1,167 @@
+{
+  ".gitignore": {
+    "sha256": "3ba2020da55f76620d61950cb88f0d6cc0d5852eae7b2c03f8487a64c87da959",
+    "size": 270,
+    "mtime_ns": 1784227391000000000
+  },
+  "CMakeLists.txt": {
+    "sha256": "19980086b310fe6867020d03d91a5206b9b071c519644d1fe3a7296cd6339102",
+    "size": 1830,
+    "mtime_ns": 1784227391000000000
+  },
+  "image.png": {
+    "sha256": "18e7bc725df3b905d174ee416d6bea026740ca1aa03f4b7fbfb6ca4f9e03a4d6",
+    "size": 163251,
+    "mtime_ns": 1784227391000000000
+  },
+  "include/flapping_controller.h": {
+    "sha256": "081abde63234b405920c48b78140e608500a7931db44d340deee51a8ceecbed2",
+    "size": 1633,
+    "mtime_ns": 1784227391000000000
+  },
+  "include/flight_controller_gui.h": {
+    "sha256": "479700f15679dbf01612409223cf34393d8d4a4cbf59a022bb1a7108e48715d6",
+    "size": 3175,
+    "mtime_ns": 1784227391000000000
+  },
+  "include/lift_drag_plugin.h": {
+    "sha256": "19243003469745af14b55e4d7f7e6fe05d44ba922a1ed4b9294df8787719005c",
+    "size": 2888,
+    "mtime_ns": 1784227391000000000
+  },
+  "include/pitching_controller.h": {
+    "sha256": "931dd96a23521a484a049ee659824478a9593bffd5499fc4323c46844dba9e18",
+    "size": 2177,
+    "mtime_ns": 1784227391000000000
+  },
+  "include/rolling_controller.h": {
+    "sha256": "af65bba2d278855addab2c2a0d8301485c47bd3b1619370553857d0d09be5d4b",
+    "size": 2161,
+    "mtime_ns": 1784227391000000000
+  },
+  "include/ui.h": {
+    "sha256": "1c0b3bb8257e7cd7d665247bb2fa200cb498be4e44173e4f607226c2e10916d3",
+    "size": 22506,
+    "mtime_ns": 1784227391000000000
+  },
+  "launch/simple.launch": {
+    "sha256": "f834475fac27386319d3ca214f60637f6b1ee2595b5df5fc04cf68f6be3d7888",
+    "size": 402,
+    "mtime_ns": 1784227391000000000
+  },
+  "LICENSE": {
+    "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "size": 11357,
+    "mtime_ns": 1784227391000000000
+  },
+  "models/bird2/meshes/link_0.STL": {
+    "sha256": "1cd09d4849b12a0bc40b4c652a74516c790b1632827bd487f27c3cf6fec6eb5c",
+    "size": 102884,
+    "mtime_ns": 1784227391000000000
+  },
+  "models/bird2/meshes/link_1.STL": {
+    "sha256": "749aba2711484a0a6cac70853b9a5476c6882e355047e27bb88b180c7be5016f",
+    "size": 9684,
+    "mtime_ns": 1784227391000000000
+  },
+  "models/bird2/meshes/link_10.STL": {
+    "sha256": "94ea29261e61f6165ed36a8a9c44a91cdade9ca5b5f7efa0e32d144aa227d3c1",
+    "size": 29684,
+    "mtime_ns": 1784227391000000000
+  },
+  "models/bird2/meshes/link_2.STL": {
+    "sha256": "5f1ac9473153b316f097a2266cae97fcad3ad4c3ac21c68af407a94dbb8910b0",
+    "size": 79684,
+    "mtime_ns": 1784227391000000000
+  },
+  "models/bird2/meshes/link_3.STL": {
+    "sha256": "3185140325772d5d993cd6074bf8d0d317fd43854f3274526ca26d40ad34600e",
+    "size": 46084,
+    "mtime_ns": 1784227391000000000
+  },
+  "models/bird2/meshes/link_4.STL": {
+    "sha256": "59b339f714dfb1fd832b2c67d62eb5c204f9f40945cb70fd6e3a60ba133bc403",
+    "size": 57384,
+    "mtime_ns": 1784227391000000000
+  },
+  "models/bird2/meshes/link_5.STL": {
+    "sha256": "4ea1eeb5bc3747efeeff8a1cb90c04b8948cf5b5c4e1c7802c02840573a36f26",
+    "size": 46084,
+    "mtime_ns": 1784227391000000000
+  },
+  "models/bird2/meshes/link_6.STL": {
+    "sha256": "cf4439cd7810831ae4d60060fb440639d60af819268d0cb9b3a39f7e49ff3556",
+    "size": 57284,
+    "mtime_ns": 1784227391000000000
+  },
+  "models/bird2/meshes/link_7.STL": {
+    "sha256": "aff48ee77d9b6a25c8fd26cc8ca2f8d73711dd76d8d12250c8a4f279942e9c40",
+    "size": 13284,
+    "mtime_ns": 1784227391000000000
+  },
+  "models/bird2/meshes/link_8.STL": {
+    "sha256": "16c52beb1a79eaafc10282b3622a96dff6d0e1f8b0107f56dd1036500724f603",
+    "size": 29684,
+    "mtime_ns": 1784227391000000000
+  },
+  "models/bird2/meshes/link_9.STL": {
+    "sha256": "4afc44f3995632a27ee76fecf966a06f9dde1e714b25840a7ad538ab33423798",
+    "size": 13284,
+    "mtime_ns": 1784227391000000000
+  },
+  "models/bird2/model.config": {
+    "sha256": "782238df24214d500bfa97808e8f6a9af39beed36c0289bb53d3ec94996f16fd",
+    "size": 257,
+    "mtime_ns": 1784227391000000000
+  },
+  "models/bird2/model.sdf": {
+    "sha256": "54a2402f25dfc1af6f2a3de29aed5dba3ea83712024f03d12b11800975cdec43",
+    "size": 14095,
+    "mtime_ns": 1784227391000000000
+  },
+  "package.xml": {
+    "sha256": "bb421435151bc076b32268ebf364fe2628e803eb98ccc9238160e69951f68025",
+    "size": 1004,
+    "mtime_ns": 1784227391000000000
+  },
+  "README.md": {
+    "sha256": "b02b3d409a08ac3a9a291e84a146aee6f73c99cc27214180fc2e7f58e1b856de",
+    "size": 2492,
+    "mtime_ns": 1784227391000000000
+  },
+  "src/flapping_controller.cpp": {
+    "sha256": "2b262f107ca5a969e8da4d963c1396d3956dcd0899ca4257dfac36851d68fc9d",
+    "size": 5467,
+    "mtime_ns": 1784227391000000000
+  },
+  "src/flight_controller_gui.cpp": {
+    "sha256": "f6861d796799a3e42dcdfa94082213e1fa6408c6a20463571f7cc1228782c87b",
+    "size": 21239,
+    "mtime_ns": 1784227391000000000
+  },
+  "src/lift_drag_plugin.cpp": {
+    "sha256": "3ab053b48e0eab2e142d8bffbe2cd0ac2ee2ada1086fab8caf0aa64155c7f070",
+    "size": 12397,
+    "mtime_ns": 1784227391000000000
+  },
+  "src/pitching_controller.cpp": {
+    "sha256": "63f13f2fd70e9f4c352bb0f16b9d906ab3eebf1e6f259f998791b90080d0ab71",
+    "size": 7811,
+    "mtime_ns": 1784227391000000000
+  },
+  "src/rolling_controller.cpp": {
+    "sha256": "7d29739ca55ec9729f64354f71fe01af234b0ab5f4c245011f1a293afb5970b3",
+    "size": 8714,
+    "mtime_ns": 1784227391000000000
+  },
+  "src/test1.ui": {
+    "sha256": "ba5a1a0b5eba0f18cf114a7f77d1eb6bd2aad812014964cbba5beaab9b131aae",
+    "size": 6865,
+    "mtime_ns": 1784227391000000000
+  },
+  "worlds/simple.world": {
+    "sha256": "642bed2f8bd23ad2f7fc0706f755ab208910bf79bb059cf28398164fadefa8a8",
+    "size": 330,
+    "mtime_ns": 1784227391000000000
+  }
+}

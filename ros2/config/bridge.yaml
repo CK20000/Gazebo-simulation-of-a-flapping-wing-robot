@@ -1,0 +1,144 @@
+# ros_gz_bridge configuration for bird2: ROS 2 topics <-> gz-transport topics of the four systems.
+# The topic names are the ones of the ROS 1 package (/bird2/...), so the control panel is unchanged.
+# tools/check_consistency.py compares this file with the topics used in the sources.
+
+# ---------------------------------------------------------------- commands (ROS 2 -> Gazebo)
+- ros_topic_name: "/bird2/frequency"
+  gz_topic_name: "/bird2/frequency"
+  ros_type_name: "std_msgs/msg/Float32"
+  gz_type_name: "gz.msgs.Float"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/bird2/height_setpoint"
+  gz_topic_name: "/bird2/height_setpoint"
+  ros_type_name: "std_msgs/msg/Float32"
+  gz_type_name: "gz.msgs.Float"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/bird2/position"
+  gz_topic_name: "/bird2/position"
+  ros_type_name: "std_msgs/msg/Float32"
+  gz_type_name: "gz.msgs.Float"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/bird2/pitch_setpoint"
+  gz_topic_name: "/bird2/pitch_setpoint"
+  ros_type_name: "std_msgs/msg/Float32"
+  gz_type_name: "gz.msgs.Float"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/bird2/direction"
+  gz_topic_name: "/bird2/direction"
+  ros_type_name: "std_msgs/msg/Float32"
+  gz_type_name: "gz.msgs.Float"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/bird2/head"
+  gz_topic_name: "/bird2/head"
+  ros_type_name: "std_msgs/msg/Float32"
+  gz_type_name: "gz.msgs.Float"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/bird2/roll_setpoint"
+  gz_topic_name: "/bird2/roll_setpoint"
+  ros_type_name: "std_msgs/msg/Float32"
+  gz_type_name: "gz.msgs.Float"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/bird2/states"
+  gz_topic_name: "/bird2/states"
+  ros_type_name: "std_msgs/msg/Bool"
+  gz_type_name: "gz.msgs.Boolean"
+  direction: ROS_TO_GZ
+
+# --------------------------------------------------------------- telemetry (Gazebo -> ROS 2)
+- ros_topic_name: "/bird2/height"
+  gz_topic_name: "/bird2/height"
+  ros_type_name: "std_msgs/msg/Float32"
+  gz_type_name: "gz.msgs.Float"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/bird2/airspeed"
+  gz_topic_name: "/bird2/airspeed"
+  ros_type_name: "std_msgs/msg/Float32"
+  gz_type_name: "gz.msgs.Float"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/bird2/velocity"
+  gz_topic_name: "/bird2/velocity"
+  ros_type_name: "geometry_msgs/msg/Vector3"
+  gz_type_name: "gz.msgs.Vector3d"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/bird2/acceleration"
+  gz_topic_name: "/bird2/acceleration"
+  ros_type_name: "geometry_msgs/msg/Vector3"
+  gz_type_name: "gz.msgs.Vector3d"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/bird2/t4"
+  gz_topic_name: "/bird2/t4"
+  ros_type_name: "geometry_msgs/msg/Vector3"
+  gz_type_name: "gz.msgs.Vector3d"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/bird2/attitude"
+  gz_topic_name: "/bird2/attitude"
+  ros_type_name: "geometry_msgs/msg/Vector3"
+  gz_type_name: "gz.msgs.Vector3d"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/bird2/lift"
+  gz_topic_name: "/bird2/lift"
+  ros_type_name: "std_msgs/msg/Float32"
+  gz_type_name: "gz.msgs.Float"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/bird2/thrust"
+  gz_topic_name: "/bird2/thrust"
+  ros_type_name: "std_msgs/msg/Float32"
+  gz_type_name: "gz.msgs.Float"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/bird2/wing_angle"
+  gz_topic_name: "/bird2/wing_angle"
+  ros_type_name: "std_msgs/msg/Float32"
+  gz_type_name: "gz.msgs.Float"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/bird2/motor_torque"
+  gz_topic_name: "/bird2/motor_torque"
+  ros_type_name: "std_msgs/msg/Float32"
+  gz_type_name: "gz.msgs.Float"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/bird2/motor_torque_mean"
+  gz_topic_name: "/bird2/motor_torque_mean"
+  ros_type_name: "std_msgs/msg/Float32"
+  gz_type_name: "gz.msgs.Float"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/bird2/flap_frequency"
+  gz_topic_name: "/bird2/flap_frequency"
+  ros_type_name: "std_msgs/msg/Float32"
+  gz_type_name: "gz.msgs.Float"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/bird2/elevator"
+  gz_topic_name: "/bird2/elevator"
+  ros_type_name: "std_msgs/msg/Float32"
+  gz_type_name: "gz.msgs.Float"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/bird2/tail_differential"
+  gz_topic_name: "/bird2/tail_differential"
+  ros_type_name: "std_msgs/msg/Float32"
+  gz_type_name: "gz.msgs.Float"
+  direction: GZ_TO_ROS
+
+# ------------------------------------------------------------------------------- sim time
+- ros_topic_name: "/clock"
+  gz_topic_name: "/clock"
+  ros_type_name: "rosgraph_msgs/msg/Clock"
+  gz_type_name: "gz.msgs.Clock"
+  direction: GZ_TO_ROS

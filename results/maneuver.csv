@@ -1,0 +1,4 @@
+case,head_max_deg,roll_stick,head_stick,turn_rate_deg_per_s,mean_roll_deg,mean_sideslip_deg,height_change_m
+tail only (head fixed as built),0,1,0,21.267498,21.86893,-0.55892722,-0.099639211
+head only (wings held level),20,0,1,2.035667,1.7345079,0.38064856,0.045537065
+tail and head together,20,1,0,23.724623,23.752283,-0.40667554,-0.21607211

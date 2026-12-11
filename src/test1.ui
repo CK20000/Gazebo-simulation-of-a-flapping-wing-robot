@@ -6,241 +6,947 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>827</width>
-    <height>530</height>
+    <width>1280</width>
+    <height>820</height>
    </rect>
   </property>
   <property name="windowTitle">
-   <string>MainWindow</string>
+   <string>bird2 flight lab</string>
   </property>
   <widget class="QWidget" name="centralwidget">
-   <widget class="QFrame" name="frame">
-    <property name="geometry">
-     <rect>
-      <x>680</x>
-      <y>10</y>
-      <width>141</width>
-      <height>131</height>
-     </rect>
+   <layout class="QVBoxLayout" name="rootLayout">
+    <property name="spacing">
+     <number>8</number>
     </property>
-    <property name="frameShape">
-     <enum>QFrame::StyledPanel</enum>
+    <property name="leftMargin">
+     <number>10</number>
     </property>
-    <property name="frameShadow">
-     <enum>QFrame::Raised</enum>
+    <property name="topMargin">
+     <number>10</number>
     </property>
-    <layout class="QVBoxLayout" name="verticalLayout">
-     <item>
-      <widget class="QPushButton" name="pushButton">
-       <property name="layoutDirection">
-        <enum>Qt::RightToLeft</enum>
-       </property>
-       <property name="text">
-        <string>start</string>
-       </property>
-       <property name="autoDefault">
-        <bool>false</bool>
-       </property>
-       <property name="default">
-        <bool>true</bool>
-       </property>
-       <property name="flat">
-        <bool>false</bool>
-       </property>
+    <property name="rightMargin">
+     <number>10</number>
+    </property>
+    <property name="bottomMargin">
+     <number>10</number>
+    </property>
+    <item>
+     <layout class="QHBoxLayout" name="headerLayout">
+      <property name="spacing">
+       <number>8</number>
+      </property>
+      <item>
+       <widget class="QLabel" name="titleLabel">
+        <property name="text">
+         <string>bird2 flight lab</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <spacer name="headerSpacer">
+        <property name="orientation">
+         <enum>Qt::Horizontal</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>40</width>
+          <height>20</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+      <item>
+       <widget class="QLabel" name="linkLabel">
+        <property name="text">
+         <string>NO DATA</string>
+        </property>
+        <property name="alignment">
+         <set>Qt::AlignCenter</set>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="modeLabel">
+        <property name="text">
+         <string>IDLE</string>
+        </property>
+        <property name="alignment">
+         <set>Qt::AlignCenter</set>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QLabel" name="clockLabel">
+        <property name="text">
+         <string>00:00</string>
+        </property>
+        <property name="alignment">
+         <set>Qt::AlignCenter</set>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QPushButton" name="recordButton">
+        <property name="text">
+         <string>REC</string>
+        </property>
+        <property name="checkable">
+         <bool>true</bool>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="ColorButton" name="startButton">
+        <property name="text">
+         <string>start</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="ColorButton" name="stopButton">
+        <property name="text">
+         <string>stop</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QToolButton" name="helpButton">
+        <property name="text">
+         <string>?</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </item>
+    <item>
+     <widget class="QTabWidget" name="tabWidget">
+      <property name="currentIndex">
+       <number>0</number>
+      </property>
+      <widget class="QWidget" name="tabMain">
+       <attribute name="title">
+        <string>Main</string>
+       </attribute>
+       <layout class="QHBoxLayout" name="mainLayout" stretch="0,1,0">
+        <item>
+         <widget class="QGroupBox" name="pilotBox">
+          <property name="title">
+           <string>Pilot</string>
+          </property>
+          <layout class="QVBoxLayout" name="pilotLayout">
+           <item>
+            <layout class="QHBoxLayout" name="controlsLayout" stretch="0,1">
+             <item>
+              <layout class="QVBoxLayout" name="throttleColumn">
+               <item>
+                <widget class="QLabel" name="throttleCaption">
+                 <property name="text">
+                  <string>Throttle</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignCenter</set>
+                 </property>
+                 <property name="role" stdset="0">
+                  <string>caption</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QSlider" name="throttleSlider">
+                 <property name="minimum">
+                  <number>0</number>
+                 </property>
+                 <property name="maximum">
+                  <number>1000</number>
+                 </property>
+                 <property name="singleStep">
+                  <number>5</number>
+                 </property>
+                 <property name="pageStep">
+                  <number>50</number>
+                 </property>
+                 <property name="value">
+                  <number>0</number>
+                 </property>
+                 <property name="orientation">
+                  <enum>Qt::Vertical</enum>
+                 </property>
+                 <property name="minimumSize">
+                  <size>
+                   <width>40</width>
+                   <height>200</height>
+                  </size>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QLabel" name="throttleValue">
+                 <property name="text">
+                  <string>0.00 Hz</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignCenter</set>
+                 </property>
+                 <property name="role" stdset="0">
+                  <string>value</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+             <item>
+              <layout class="QVBoxLayout" name="stickColumn">
+               <item>
+                <widget class="QLabel" name="stickCaption">
+                 <property name="text">
+                  <string>Left-Right / Up-Down</string>
+                 </property>
+                 <property name="alignment">
+                  <set>Qt::AlignCenter</set>
+                 </property>
+                 <property name="role" stdset="0">
+                  <string>caption</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="StickPad" name="stickPad">
+                 <property name="minimumSize">
+                  <size>
+                   <width>200</width>
+                   <height>200</height>
+                  </size>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <widget class="QLabel" name="headCaption">
+             <property name="text">
+              <string>Head left - right (needs a steerable head)</string>
+             </property>
+             <property name="role" stdset="0">
+              <string>caption</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QSlider" name="headSlider">
+             <property name="minimum">
+              <number>-100</number>
+             </property>
+             <property name="maximum">
+              <number>100</number>
+             </property>
+             <property name="value">
+              <number>0</number>
+             </property>
+             <property name="orientation">
+              <enum>Qt::Horizontal</enum>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <layout class="QHBoxLayout" name="holdLayout">
+             <item>
+              <widget class="QDoubleSpinBox" name="heightSpin">
+               <property name="decimals">
+                <number>1</number>
+               </property>
+               <property name="minimum">
+                <double>0.5</double>
+               </property>
+               <property name="maximum">
+                <double>200.0</double>
+               </property>
+               <property name="singleStep">
+                <double>0.5</double>
+               </property>
+               <property name="value">
+                <double>2.0</double>
+               </property>
+               <property name="suffix">
+                <string> m</string>
+               </property>
+              </widget>
+             </item>
+             <item>
+              <widget class="QPushButton" name="holdButton">
+               <property name="text">
+                <string>Hold height</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <widget class="QLabel" name="keysLabel">
+             <property name="text">
+              <string>W S A D stick   Up / Down throttle   H help</string>
+             </property>
+             <property name="role" stdset="0">
+              <string>caption</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="pilotSpacer">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>40</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <layout class="QVBoxLayout" name="instrumentLayout" stretch="3,2">
+          <item>
+           <widget class="AttitudeIndicator" name="attitudeView">
+            <property name="minimumSize">
+             <size>
+              <width>260</width>
+              <height>260</height>
+             </size>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="BirdView" name="birdView">
+            <property name="minimumSize">
+             <size>
+              <width>320</width>
+              <height>200</height>
+             </size>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QGroupBox" name="readoutBox">
+          <property name="title">
+           <string>Flight data</string>
+          </property>
+          <layout class="QVBoxLayout" name="readoutLayout">
+           <item>
+            <layout class="QGridLayout" name="gaugeGrid">
+             <item row="0" column="0">
+              <widget class="GaugeWidget" name="gaugeSpeed">
+               <property name="minimumSize">
+                <size>
+                 <width>130</width>
+                 <height>120</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+             <item row="0" column="1">
+              <widget class="GaugeWidget" name="gaugeHeight">
+               <property name="minimumSize">
+                <size>
+                 <width>130</width>
+                 <height>120</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+             <item row="1" column="0">
+              <widget class="GaugeWidget" name="gaugeFrequency">
+               <property name="minimumSize">
+                <size>
+                 <width>130</width>
+                 <height>120</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+             <item row="1" column="1">
+              <widget class="GaugeWidget" name="gaugeLift">
+               <property name="minimumSize">
+                <size>
+                 <width>130</width>
+                 <height>120</height>
+                </size>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <layout class="QGridLayout" name="valueGrid">
+             <item row="0" column="0">
+              <widget class="QLabel" name="captionHeight">
+               <property name="text">
+                <string>height</string>
+               </property>
+               <property name="role" stdset="0">
+                <string>caption</string>
+               </property>
+              </widget>
+             </item>
+             <item row="0" column="1">
+              <widget class="QLabel" name="valueHeight">
+               <property name="text">
+                <string>-</string>
+               </property>
+               <property name="role" stdset="0">
+                <string>value</string>
+               </property>
+              </widget>
+             </item>
+             <item row="1" column="0">
+              <widget class="QLabel" name="captionVelocity">
+               <property name="text">
+                <string>velocity</string>
+               </property>
+               <property name="role" stdset="0">
+                <string>caption</string>
+               </property>
+              </widget>
+             </item>
+             <item row="1" column="1">
+              <widget class="QLabel" name="valueVelocity">
+               <property name="text">
+                <string>-</string>
+               </property>
+               <property name="role" stdset="0">
+                <string>value</string>
+               </property>
+              </widget>
+             </item>
+             <item row="2" column="0">
+              <widget class="QLabel" name="captionAcceleration">
+               <property name="text">
+                <string>acceleration</string>
+               </property>
+               <property name="role" stdset="0">
+                <string>caption</string>
+               </property>
+              </widget>
+             </item>
+             <item row="2" column="1">
+              <widget class="QLabel" name="valueAcceleration">
+               <property name="text">
+                <string>-</string>
+               </property>
+               <property name="role" stdset="0">
+                <string>value</string>
+               </property>
+              </widget>
+             </item>
+             <item row="3" column="0">
+              <widget class="QLabel" name="captionFrequency">
+               <property name="text">
+                <string>frequency</string>
+               </property>
+               <property name="role" stdset="0">
+                <string>caption</string>
+               </property>
+              </widget>
+             </item>
+             <item row="3" column="1">
+              <widget class="QLabel" name="valueFrequency">
+               <property name="text">
+                <string>-</string>
+               </property>
+               <property name="role" stdset="0">
+                <string>value</string>
+               </property>
+              </widget>
+             </item>
+             <item row="4" column="0">
+              <widget class="QLabel" name="captionLift">
+               <property name="text">
+                <string>lift (cycle)</string>
+               </property>
+               <property name="role" stdset="0">
+                <string>caption</string>
+               </property>
+              </widget>
+             </item>
+             <item row="4" column="1">
+              <widget class="QLabel" name="valueLift">
+               <property name="text">
+                <string>-</string>
+               </property>
+               <property name="role" stdset="0">
+                <string>value</string>
+               </property>
+              </widget>
+             </item>
+             <item row="5" column="0">
+              <widget class="QLabel" name="captionThrust">
+               <property name="text">
+                <string>thrust (cycle)</string>
+               </property>
+               <property name="role" stdset="0">
+                <string>caption</string>
+               </property>
+              </widget>
+             </item>
+             <item row="5" column="1">
+              <widget class="QLabel" name="valueThrust">
+               <property name="text">
+                <string>-</string>
+               </property>
+               <property name="role" stdset="0">
+                <string>value</string>
+               </property>
+              </widget>
+             </item>
+             <item row="6" column="0">
+              <widget class="QLabel" name="captionTorque">
+               <property name="text">
+                <string>motor torque</string>
+               </property>
+               <property name="role" stdset="0">
+                <string>caption</string>
+               </property>
+              </widget>
+             </item>
+             <item row="6" column="1">
+              <widget class="QLabel" name="valueTorque">
+               <property name="text">
+                <string>-</string>
+               </property>
+               <property name="role" stdset="0">
+                <string>value</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </item>
+           <item>
+            <spacer name="readoutSpacer">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>40</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+        </item>
+       </layout>
       </widget>
-     </item>
-     <item>
-      <widget class="QPushButton" name="pushButton_2">
-       <property name="cursor">
-        <cursorShape>ArrowCursor</cursorShape>
-       </property>
-       <property name="acceptDrops">
-        <bool>false</bool>
-       </property>
-       <property name="text">
-        <string>stop</string>
-       </property>
+      <widget class="QWidget" name="tabMore">
+       <attribute name="title">
+        <string>More</string>
+       </attribute>
+       <layout class="QHBoxLayout" name="moreLayout" stretch="3,2">
+        <item>
+         <widget class="QGroupBox" name="numbersBox">
+          <property name="title">
+           <string>Numbers</string>
+          </property>
+          <layout class="QVBoxLayout" name="numbersLayout">
+           <item>
+            <widget class="QTableWidget" name="numbersTable" />
+           </item>
+          </layout>
+         </widget>
+        </item>
+        <item>
+         <widget class="QGroupBox" name="topicsBox">
+          <property name="title">
+           <string>Telemetry topics</string>
+          </property>
+          <layout class="QVBoxLayout" name="topicsLayout">
+           <item>
+            <widget class="QTableWidget" name="topicsTable" />
+           </item>
+          </layout>
+         </widget>
+        </item>
+       </layout>
       </widget>
-     </item>
-    </layout>
-   </widget>
-   <widget class="QWidget" name="horizontalLayoutWidget">
-    <property name="geometry">
-     <rect>
-      <x>530</x>
-      <y>250</y>
-      <width>291</width>
-      <height>141</height>
-     </rect>
-    </property>
-    <layout class="QHBoxLayout" name="horizontalLayout_2">
-     <item>
-      <layout class="QVBoxLayout" name="verticalLayout_2">
-       <item>
-        <widget class="QLabel" name="label_6">
-         <property name="text">
-          <string>height            :</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QLabel" name="label_5">
-         <property name="text">
-          <string>acceleration :</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QLabel" name="label_7">
-         <property name="text">
-          <string>velocity         :</string>
-         </property>
-        </widget>
-       </item>
-      </layout>
-     </item>
-     <item>
-      <layout class="QVBoxLayout" name="verticalLayout_3">
-       <item>
-        <widget class="QTextBrowser" name="textBrowser_2"/>
-       </item>
-       <item>
-        <widget class="QTextBrowser" name="textBrowser_3"/>
-       </item>
-       <item>
-        <widget class="QTextBrowser" name="textBrowser"/>
-       </item>
-      </layout>
-     </item>
-    </layout>
-   </widget>
-   <widget class="QFrame" name="frame_2">
-    <property name="geometry">
-     <rect>
-      <x>20</x>
-      <y>20</y>
-      <width>491</width>
-      <height>401</height>
-     </rect>
-    </property>
-    <property name="frameShape">
-     <enum>QFrame::StyledPanel</enum>
-    </property>
-    <property name="frameShadow">
-     <enum>QFrame::Raised</enum>
-    </property>
-    <widget class="QWidget" name="widget" native="true">
-     <property name="geometry">
-      <rect>
-       <x>0</x>
-       <y>0</y>
-       <width>491</width>
-       <height>401</height>
-      </rect>
-     </property>
-     <widget class="QSlider" name="verticalSlider_2">
-      <property name="geometry">
-       <rect>
-        <x>250</x>
-        <y>110</y>
-        <width>20</width>
-        <height>191</height>
-       </rect>
-      </property>
-      <property name="orientation">
-       <enum>Qt::Vertical</enum>
-      </property>
+      <widget class="QWidget" name="tabView">
+       <attribute name="title">
+        <string>View</string>
+       </attribute>
+       <layout class="QHBoxLayout" name="viewLayout" stretch="1,0">
+        <item>
+         <layout class="QVBoxLayout" name="plotColumn">
+          <item>
+           <widget class="QCustomPlot" name="plotPath">
+            <property name="minimumSize">
+             <size>
+              <width>400</width>
+              <height>150</height>
+             </size>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCustomPlot" name="plotAttitude">
+            <property name="minimumSize">
+             <size>
+              <width>400</width>
+              <height>150</height>
+             </size>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QCustomPlot" name="plotForces">
+            <property name="minimumSize">
+             <size>
+              <width>400</width>
+              <height>150</height>
+             </size>
+            </property>
+           </widget>
+          </item>
+         </layout>
+        </item>
+        <item>
+         <widget class="QGroupBox" name="graphBox">
+          <property name="title">
+           <string>Graph</string>
+          </property>
+          <layout class="QVBoxLayout" name="graphLayout">
+           <item>
+            <layout class="QVBoxLayout" name="seriesLayout" />
+           </item>
+           <item>
+            <widget class="QLabel" name="windowCaption">
+             <property name="text">
+              <string>time window</string>
+             </property>
+             <property name="role" stdset="0">
+              <string>caption</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QSpinBox" name="windowSpin">
+             <property name="minimum">
+              <number>5</number>
+             </property>
+             <property name="maximum">
+              <number>300</number>
+             </property>
+             <property name="value">
+              <number>30</number>
+             </property>
+             <property name="suffix">
+              <string> s</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="pauseButton">
+             <property name="text">
+              <string>Pause</string>
+             </property>
+             <property name="checkable">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="clearButton">
+             <property name="text">
+              <string>clear</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="printButton">
+             <property name="text">
+              <string>Print</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <widget class="QPushButton" name="saveButton">
+             <property name="text">
+              <string>Save CSV</string>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="graphSpacer">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>40</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+      <widget class="QWidget" name="tabLab">
+       <attribute name="title">
+        <string>Lab</string>
+       </attribute>
+       <layout class="QHBoxLayout" name="labLayout" stretch="1,0">
+        <item>
+         <widget class="QCustomPlot" name="sweepPlot">
+          <property name="minimumSize">
+           <size>
+            <width>480</width>
+            <height>360</height>
+           </size>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <layout class="QVBoxLayout" name="labColumn">
+          <item>
+           <widget class="QGroupBox" name="sweepBox">
+            <property name="title">
+             <string>Frequency sweep</string>
+            </property>
+            <layout class="QGridLayout" name="sweepForm">
+             <item row="0" column="0">
+              <widget class="QLabel" name="sweepFromCaption">
+               <property name="text">
+                <string>from</string>
+               </property>
+               <property name="role" stdset="0">
+                <string>caption</string>
+               </property>
+              </widget>
+             </item>
+             <item row="0" column="1">
+              <widget class="QDoubleSpinBox" name="sweepFromSpin">
+               <property name="decimals">
+                <number>2</number>
+               </property>
+               <property name="minimum">
+                <double>0.5</double>
+               </property>
+               <property name="maximum">
+                <double>10.0</double>
+               </property>
+               <property name="singleStep">
+                <double>0.5</double>
+               </property>
+               <property name="value">
+                <double>1.0</double>
+               </property>
+               <property name="suffix">
+                <string> Hz</string>
+               </property>
+              </widget>
+             </item>
+             <item row="1" column="0">
+              <widget class="QLabel" name="sweepToCaption">
+               <property name="text">
+                <string>to</string>
+               </property>
+               <property name="role" stdset="0">
+                <string>caption</string>
+               </property>
+              </widget>
+             </item>
+             <item row="1" column="1">
+              <widget class="QDoubleSpinBox" name="sweepToSpin">
+               <property name="decimals">
+                <number>2</number>
+               </property>
+               <property name="minimum">
+                <double>0.5</double>
+               </property>
+               <property name="maximum">
+                <double>10.0</double>
+               </property>
+               <property name="singleStep">
+                <double>0.5</double>
+               </property>
+               <property name="value">
+                <double>10.0</double>
+               </property>
+               <property name="suffix">
+                <string> Hz</string>
+               </property>
+              </widget>
+             </item>
+             <item row="2" column="0">
+              <widget class="QLabel" name="sweepStepCaption">
+               <property name="text">
+                <string>step</string>
+               </property>
+               <property name="role" stdset="0">
+                <string>caption</string>
+               </property>
+              </widget>
+             </item>
+             <item row="2" column="1">
+              <widget class="QDoubleSpinBox" name="sweepStepSpin">
+               <property name="decimals">
+                <number>2</number>
+               </property>
+               <property name="minimum">
+                <double>0.1</double>
+               </property>
+               <property name="maximum">
+                <double>4.0</double>
+               </property>
+               <property name="singleStep">
+                <double>0.1</double>
+               </property>
+               <property name="value">
+                <double>1.0</double>
+               </property>
+               <property name="suffix">
+                <string> Hz</string>
+               </property>
+              </widget>
+             </item>
+             <item row="3" column="0">
+              <widget class="QLabel" name="sweepDwellCaption">
+               <property name="text">
+                <string>time per step</string>
+               </property>
+               <property name="role" stdset="0">
+                <string>caption</string>
+               </property>
+              </widget>
+             </item>
+             <item row="3" column="1">
+              <widget class="QDoubleSpinBox" name="sweepDwellSpin">
+               <property name="decimals">
+                <number>1</number>
+               </property>
+               <property name="minimum">
+                <double>2.0</double>
+               </property>
+               <property name="maximum">
+                <double>120.0</double>
+               </property>
+               <property name="singleStep">
+                <double>1.0</double>
+               </property>
+               <property name="value">
+                <double>6.0</double>
+               </property>
+               <property name="suffix">
+                <string> s</string>
+               </property>
+              </widget>
+             </item>
+             <item row="4" column="0" rowspan="1" colspan="2">
+              <widget class="QPushButton" name="sweepButton">
+               <property name="text">
+                <string>Run sweep</string>
+               </property>
+               <property name="checkable">
+                <bool>true</bool>
+               </property>
+              </widget>
+             </item>
+             <item row="5" column="0" rowspan="1" colspan="2">
+              <widget class="QLabel" name="sweepStatus">
+               <property name="text">
+                <string>idle</string>
+               </property>
+               <property name="role" stdset="0">
+                <string>caption</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
+           </widget>
+          </item>
+          <item>
+           <widget class="QTableWidget" name="sweepTable">
+            <property name="minimumSize">
+             <size>
+              <width>380</width>
+              <height>200</height>
+             </size>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <layout class="QHBoxLayout" name="sweepButtonsLayout">
+            <item>
+             <widget class="QPushButton" name="sweepSaveButton">
+              <property name="text">
+               <string>Save CSV</string>
+              </property>
+             </widget>
+            </item>
+            <item>
+             <widget class="QPushButton" name="sweepClearButton">
+              <property name="text">
+               <string>clear</string>
+              </property>
+             </widget>
+            </item>
+           </layout>
+          </item>
+         </layout>
+        </item>
+       </layout>
+      </widget>
      </widget>
-     <widget class="QSlider" name="verticalSlider">
-      <property name="geometry">
-       <rect>
-        <x>370</x>
-        <y>110</y>
-        <width>71</width>
-        <height>191</height>
-       </rect>
-      </property>
-      <property name="orientation">
-       <enum>Qt::Vertical</enum>
-      </property>
-     </widget>
-     <widget class="QSlider" name="horizontalSlider">
-      <property name="geometry">
-       <rect>
-        <x>30</x>
-        <y>200</y>
-        <width>161</width>
-        <height>18</height>
-       </rect>
-      </property>
-      <property name="layoutDirection">
-       <enum>Qt::LeftToRight</enum>
-      </property>
-      <property name="autoFillBackground">
-       <bool>true</bool>
-      </property>
-      <property name="orientation">
-       <enum>Qt::Horizontal</enum>
-      </property>
-     </widget>
-     <widget class="QWidget" name="layoutWidget">
-      <property name="geometry">
-       <rect>
-        <x>30</x>
-        <y>320</y>
-        <width>451</width>
-        <height>23</height>
-       </rect>
-      </property>
-      <layout class="QHBoxLayout" name="horizontalLayout">
-       <item>
-        <widget class="QLabel" name="label">
-         <property name="layoutDirection">
-          <enum>Qt::LeftToRight</enum>
-         </property>
-         <property name="text">
-          <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p align=&quot;center&quot;&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Left-Right&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QLabel" name="label_2">
-         <property name="text">
-          <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p align=&quot;center&quot;&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Up-Down&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QLabel" name="label_3">
-         <property name="text">
-          <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p align=&quot;center&quot;&gt;&lt;span style=&quot; font-weight:600;&quot;&gt;Throttle&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-         </property>
-        </widget>
-       </item>
-      </layout>
-     </widget>
-    </widget>
-   </widget>
-   <widget class="QLabel" name="label_4">
-    <property name="geometry">
-     <rect>
-      <x>-100</x>
-      <y>470</y>
-      <width>1051</width>
-      <height>51</height>
-     </rect>
-    </property>
-    <property name="font">
-     <font>
-      <pointsize>21</pointsize>
-     </font>
-    </property>
-    <property name="text">
-     <string>&lt;html&gt;&lt;head/&gt;&lt;body&gt;&lt;p align=&quot;center&quot;&gt;Flight Simulator2024&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-    </property>
-   </widget>
+    </item>
+   </layout>
   </widget>
+  <widget class="QStatusBar" name="statusbar" />
  </widget>
- <resources/>
- <connections/>
+ <customwidgets>
+  <customwidget>
+   <class>ColorButton</class>
+   <extends>QPushButton</extends>
+   <header>panel_instruments.h</header>
+  </customwidget>
+  <customwidget>
+   <class>StickPad</class>
+   <extends>QWidget</extends>
+   <header>panel_instruments.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>AttitudeIndicator</class>
+   <extends>QWidget</extends>
+   <header>panel_instruments.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>BirdView</class>
+   <extends>QWidget</extends>
+   <header>panel_instruments.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>GaugeWidget</class>
+   <extends>QWidget</extends>
+   <header>panel_instruments.h</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>QCustomPlot</class>
+   <extends>QWidget</extends>
+   <header>qcustomplot.h</header>
+   <container>1</container>
+  </customwidget>
+ </customwidgets>
+ <resources />
+ <connections />
 </ui>
