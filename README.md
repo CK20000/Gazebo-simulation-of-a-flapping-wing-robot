@@ -35,6 +35,15 @@ wings moving, gauges), **More** (every number and the health of every topic), **
 time plots, CSV/PNG/PDF export) and **Lab** (lift, thrust and motor torque per wingbeat against
 flap frequency, with an automatic sweep). **REC** logs every signal to CSV.
 
+| More: every number and topic health | View: live time plots |
+|---|---|
+| ![More tab](docs/images/control_panel_more.png) | ![View tab](docs/images/control_panel_view.png) |
+
+**Lab** — lift, thrust and motor torque per wingbeat against flap frequency, with the lift table
+of the original plugin for comparison:
+
+![Lab tab](docs/images/control_panel_lab.png)
+
 Keys: **W / S** climb / descend, **A / D** turn, **Up / Down** flap frequency by hand.
 
 ## Results
