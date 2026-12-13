@@ -6,6 +6,7 @@
 
 #include "ornithopter/airfoil.hpp"
 #include "ornithopter/bird2_planform_data.hpp"
+#include "ornithopter/json.hpp"
 
 namespace ornithopter {
 
@@ -294,6 +295,351 @@ double legacyLiftAt(double frequency_hz) {
   const std::size_t index = static_cast<std::size_t>(below) - 1;
   const double weight = frequency_hz - below;
   return kLegacyLiftTable[index] + weight * (kLegacyLiftTable[index + 1] - kLegacyLiftTable[index]);
+}
+
+// ------------------------------------------------------------------------------------- airframe export
+
+namespace {
+
+Json vec3Json(const Vec3& v) { return Json::array({v.x, v.y, v.z}); }
+
+Json inertiaJson(const Mat3& inertia) {
+  Json json = Json::object();
+  json.set("ixx", inertia(0, 0));
+  json.set("iyy", inertia(1, 1));
+  json.set("izz", inertia(2, 2));
+  json.set("ixy", inertia(0, 1));
+  json.set("ixz", inertia(0, 2));
+  json.set("iyz", inertia(1, 2));
+  return json;
+}
+
+Json stationsJson(const std::vector<PlanformStation>& stations) {
+  Json rows = Json::array();
+  for (const PlanformStation& station : stations) {
+    rows.push(Json::array({station.span_fraction, station.chord, station.leading_edge_chordwise}));
+  }
+  return rows;
+}
+
+Json sectionJson(const AirfoilParams& polar, double oswald) {
+  // v2 gave finite-wing values; they are kept as 3-D overrides so that the quasi-steady model is
+  // exactly v2, and the 2-D section (2 pi) is used when the vortex wake is switched on.
+  Json json = Json::object();
+  json.set("lift_slope_2d", 2.0 * kPi);
+  json.set("lift_slope_3d", polar.lift_slope);
+  json.set("induced_drag_factor_3d", polar.induced_drag_factor);
+  json.set("oswald_efficiency", oswald);
+  json.set("alpha_zero_lift", polar.alpha_zero_lift);
+  json.set("alpha_stall", polar.alpha_stall);
+  json.set("stall_blend", polar.stall_blend);
+  json.set("cd0", polar.cd0);
+  json.set("cn_separated", polar.cn_separated);
+  json.set("suction_efficiency", polar.suction_efficiency);
+  return json;
+}
+
+}  // namespace
+
+Json bird2AirframeJson() {
+  const Bird2AeroOptions options;
+  const Bird2Model model = makeBird2Model(options);
+  Json root = Json::object();
+  root.set("format", "ornithopter-airframe/1");
+  root.set("name", "bird2");
+  root.set("description",
+           "bird2 as simulated by v2 (crank-rocker, +/-20 deg stroke, quasi-steady aerodynamics). Written by "
+           "ornithopter_cli export-bird2 from the v2 model code; regression reference for v3.");
+
+  // ---- links -------------------------------------------------------------------------------------------
+  Json links = Json::array();
+  Json body = Json::object();
+  body.set("name", model.body_link);
+  body.set("mass", model.body.mass);
+  body.set("com", vec3Json(model.body.com));
+  body.set("inertia", inertiaJson(model.body.inertia));
+  links.push(body);
+  const char* side_names[kSurfaceCount] = {"left", "right", "left", "right"};
+  (void)side_names;
+  for (int index = 0; index < kSurfaceCount; ++index) {
+    const std::size_t i = static_cast<std::size_t>(index);
+    const HingeDefinition& hinge = model.hinges[i];
+    Json link = Json::object();
+    link.set("name", hinge.link_name);
+    link.set("parent", model.body_link);
+    Json joint = Json::object();
+    joint.set("name", hinge.joint_name);
+    joint.set("type", "revolute");
+    joint.set("xyz", vec3Json(hinge.rest_pose.position));
+    // RPY of the rest orientation (the v2 values were given as RPY).
+    const Quat& q = hinge.rest_pose.orientation;
+    const double roll = std::atan2(2.0 * (q.w * q.x + q.y * q.z), 1.0 - 2.0 * (q.x * q.x + q.y * q.y));
+    const double pitch = std::asin(clampValue(2.0 * (q.w * q.y - q.z * q.x), -1.0, 1.0));
+    const double yaw = std::atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z));
+    joint.set("rpy", Json::array({roll, pitch, yaw}));
+    joint.set("axis", vec3Json(hinge.joint_axis));
+    joint.set("lower", hinge.lower_limit);
+    joint.set("upper", hinge.upper_limit);
+    joint.set("effort", hinge.effort_limit);
+    joint.set("velocity", hinge.velocity_limit);
+    joint.set("damping", hinge.damping);
+    link.set("joint", joint);
+    link.set("mass", model.surface_bodies[i].mass);
+    link.set("com", vec3Json(model.surface_bodies[i].com));
+    link.set("inertia", inertiaJson(model.surface_bodies[i].inertia));
+    links.push(link);
+  }
+  root.set("links", links);
+
+  // ---- surfaces: the same planform tables and layouts makeBird2Model builds from ------------------------
+  const double dihedral = std::atan(bird2_data::kWingDihedralSlope);
+  const double cos_dihedral = std::cos(dihedral);
+  const double sin_dihedral = std::sin(dihedral);
+  Json surfaces = Json::array();
+  const auto wing = [&](const char* name, const char* link, const char* side, const char* partner, double leading_edge,
+                        const Vec3& span_axis, const Vec3& normal_axis, const char* joint, double up_sign) {
+    Json surface = Json::object();
+    surface.set("name", name);
+    surface.set("link", link);
+    surface.set("role", "wing");
+    surface.set("side", side);
+    surface.set("partner", partner);
+    Json planform = Json::object();
+    planform.set("root", vec3Json(Vec3{0.0, bird2_data::kWingRootHeight, 0.0}));
+    planform.set("span_axis", vec3Json(span_axis));
+    planform.set("span_length", bird2_data::kWingSpanLength / cos_dihedral);
+    planform.set("chord_axis", vec3Json(Vec3{1.0, 0.0, 0.0}));
+    planform.set("normal_axis", vec3Json(normal_axis));
+    planform.set("stations", stationsJson(wingStations(leading_edge)));
+    surface.set("planform", planform);
+    surface.set("strips", options.wing_strips);
+    surface.set("section", sectionJson(options.wing_airfoil, 0.7954));
+    surface.set("aspect_ratio", 8.7);
+    Json twist = Json::object();
+    twist.set("joint", joint);
+    twist.set("up_sign", up_sign);
+    twist.set("incidence", options.wing_twist.incidence);
+    twist.set("washout", options.wing_twist.washout);
+    twist.set("rate_gain", options.wing_twist.rate_gain);
+    twist.set("span_exponent", options.wing_twist.span_exponent);
+    twist.set("max_dynamic_twist", options.wing_twist.max_dynamic_twist);
+    surface.set("twist", twist);
+    Json membrane = Json::object();
+    membrane.set("enabled", false);
+    membrane.set("twist_compliance", options.wing_membrane.twist_compliance);
+    surface.set("membrane", membrane);
+    Json unsteady = Json::object();
+    unsteady.set("enabled", false);
+    unsteady.set("amplitude_1", options.wing_unsteady.amplitude_1);
+    unsteady.set("rate_1", options.wing_unsteady.rate_1);
+    surface.set("unsteady", unsteady);
+    surface.set("added_mass_factor", options.wing_added_mass_factor);
+    surface.set("legacy_downwash", false);
+    surfaces.push(surface);
+  };
+  wing("left_wing", "link_4", "left", "right_wing", bird2_data::kLeftWingLeadingEdge,
+       Vec3{0.0, sin_dihedral, -cos_dihedral}, Vec3{0.0, cos_dihedral, sin_dihedral}, "joint_4", -1.0);
+  wing("right_wing", "link_6", "right", "left_wing", bird2_data::kRightWingLeadingEdge,
+       Vec3{0.0, sin_dihedral, cos_dihedral}, Vec3{0.0, cos_dihedral, -sin_dihedral}, "joint_6", 1.0);
+  const auto tail = [&](const char* name, const char* link, const char* side, const char* partner, const Vec3& span_axis) {
+    Json surface = Json::object();
+    surface.set("name", name);
+    surface.set("link", link);
+    surface.set("role", "tail");
+    surface.set("side", side);
+    surface.set("partner", partner);
+    Json planform = Json::object();
+    planform.set("root", vec3Json(Vec3{}));
+    planform.set("span_axis", vec3Json(span_axis));
+    planform.set("span_length", bird2_data::kTailSpanLength);
+    planform.set("chord_axis", vec3Json(Vec3{1.0, 0.0, 0.0}));
+    planform.set("normal_axis", vec3Json(Vec3{0.0, 1.0, 0.0}));
+    planform.set("stations", stationsJson(tailStations()));
+    surface.set("planform", planform);
+    surface.set("strips", options.tail_strips);
+    surface.set("section", sectionJson(options.tail_airfoil, 0.7958));
+    surface.set("aspect_ratio", 2.0);
+    surface.set("added_mass_factor", options.tail_added_mass_factor);
+    surface.set("legacy_downwash", true);
+    surfaces.push(surface);
+  };
+  tail("left_tail", "link_8", "left", "right_tail", Vec3{0.0, 0.0, -1.0});
+  tail("right_tail", "link_10", "right", "left_tail", Vec3{0.0, 0.0, 1.0});
+  root.set("surfaces", surfaces);
+
+  // ---- fuselage ----------------------------------------------------------------------------------------------
+  Json body_aero = Json::object();
+  body_aero.set("drag_area", vec3Json(options.body_drag.drag_area));
+  body_aero.set("drag_point", vec3Json(options.body_drag.reference_point));
+  Json keel = Json::object();
+  keel.set("slice_length", model.keel.slice_length);
+  keel.set("plane_y", model.keel.plane_y);
+  keel.set("potential_factor", model.keel.potential_factor);
+  keel.set("vortex_factor", model.keel.vortex_factor);
+  keel.set("head_hinge_x", model.keel.head_hinge_x);
+  keel.set("head_max_deflection", model.keel.head_max_deflection);
+  keel.set("head_time_constant", model.keel.head_time_constant);
+  Json keel_rows = Json::array();
+  for (const KeelStation& station : model.keel.stations) {
+    keel_rows.push(Json::array({station.x, station.height, station.z}));
+  }
+  keel.set("stations", keel_rows);
+  body_aero.set("keel", keel);
+  Json fin = Json::object();
+  fin.set("area", options.fin.area);
+  fin.set("height", options.fin.height);
+  fin.set("position", vec3Json(options.fin.position));
+  fin.set("cross_flow_drag", options.fin.cross_flow_drag);
+  body_aero.set("fin", fin);
+  body_aero.set("head_roll_mix", 1.0);
+  root.set("body", body_aero);
+
+  // ---- drive: v2's crank-rocker, both wings following the same crank angle -------------------------------
+  Json drive = Json::object();
+  drive.set("type", "motor");
+  drive.set("layout", "dual_crank");
+  Json four_bar = Json::object();
+  four_bar.set("design", "symmetric");
+  four_bar.set("amplitude", kBird2FlapAmplitude);
+  four_bar.set("rocker_length", 0.016);
+  four_bar.set("hinge_distance", 0.03365);
+  drive.set("four_bar", four_bar);
+  Json joints = Json::array();
+  Json left_joint = Json::object();
+  left_joint.set("joint", "joint_4");
+  left_joint.set("side", "left");
+  left_joint.set("up_sign", -1.0);
+  joints.push(left_joint);
+  Json right_joint = Json::object();
+  right_joint.set("joint", "joint_6");
+  right_joint.set("side", "right");
+  right_joint.set("up_sign", 1.0);
+  joints.push(right_joint);
+  drive.set("joints", joints);
+  Json motor = Json::object();
+  motor.set("supply_voltage", 11.1);
+  motor.set("torque_constant", 0.0055);
+  motor.set("winding_resistance", 0.30);
+  motor.set("no_load_current", 0.4);
+  motor.set("rotor_inertia", 2.5e-6);
+  motor.set("gear_ratio", 20.0);
+  motor.set("gear_efficiency", 0.85);
+  motor.set("current_limit", 12.0);
+  drive.set("motor", motor);
+  Json linkage = Json::object();
+  linkage.set("coupling_stiffness", 150.0);
+  linkage.set("coupling_damping", 0.6);
+  linkage.set("differential_stiffness", 20.0);
+  linkage.set("differential_damping", 0.02);
+  linkage.set("coupling_torque_limit", 6.0);
+  linkage.set("crank_inertia", 2.0e-5);
+  linkage.set("crank_viscous_friction", 2.0e-4);
+  drive.set("linkage", linkage);
+  Json speed = Json::object();
+  speed.set("kp", 0.30);
+  speed.set("ki", 3.0);
+  speed.set("frequency_slew", 6.0);
+  speed.set("max_frequency", 10.0);
+  speed.set("min_frequency", 0.2);
+  drive.set("speed_control", speed);
+  root.set("drive", drive);
+
+  // ---- tail halves: elevator together, roll in opposite directions -------------------------------------
+  Json controls = Json::array();
+  const auto control = [&](const char* name, const char* joint, double roll_gain) {
+    Json entry = Json::object();
+    entry.set("name", name);
+    entry.set("joint", joint);
+    entry.set("up_sign", -1.0);
+    Json mix = Json::object();
+    mix.set("pitch", 1.0);
+    mix.set("roll", roll_gain);
+    mix.set("yaw", 0.0);
+    entry.set("mix", mix);
+    entry.set("limit", 0.52);
+    Json servo = Json::object();
+    servo.set("stiffness", 4.0);
+    servo.set("damping", 0.03);
+    servo.set("slew_rate", 6.0);
+    servo.set("torque_limit", 0.8);
+    entry.set("servo", servo);
+    controls.push(entry);
+  };
+  control("left_tail", "joint_8", -1.0);
+  control("right_tail", "joint_10", 1.0);
+  root.set("controls", controls);
+
+  Json controller = Json::object();
+  Json height = Json::object();
+  height.set("kp", 1.5);
+  height.set("ki", 0.15);
+  height.set("kd", 2.0);
+  height.set("correction_min", -5.0);
+  height.set("correction_max", 3.0);
+  height.set("integral_limit", 3.0);
+  height.set("trim_frequency", 7.8);
+  height.set("filter_time", 0.15);
+  height.set("climb_rate_up", 0.8);
+  height.set("climb_rate_down", 0.8);
+  height.set("climb_feedforward", 2.5);
+  height.set("climb_slew", 1.5);
+  height.set("capture_lead", 0.5);
+  height.set("descent_floor", 1.0);
+  controller.set("height", height);
+  Json pitch = Json::object();
+  pitch.set("kp", 0.8);
+  pitch.set("ki", 0.8);
+  pitch.set("kd", 0.06);
+  pitch.set("max_deflection", 0.35);
+  pitch.set("integral_limit", 0.3);
+  pitch.set("trim_setpoint", 0.098);
+  pitch.set("trim_deflection", 0.080);
+  pitch.set("speed_reference", 10.5);
+  pitch.set("speed_gain", 0.05);
+  pitch.set("speed_range", 0.25);
+  pitch.set("speed_filter_time", 0.4);
+  pitch.set("stick_range", 0.04);
+  pitch.set("filter_time", 0.08);
+  controller.set("pitch", pitch);
+  Json roll = Json::object();
+  roll.set("kp", 0.5);
+  roll.set("ki", 0.1);
+  roll.set("kd", 0.1);
+  roll.set("max_deflection", 0.17);
+  roll.set("integral_limit", 0.1);
+  roll.set("stick_range", 0.35);
+  roll.set("filter_time", 0.08);
+  controller.set("roll", roll);
+  controller.set("hold_height_after_start", true);
+  controller.set("ground_cutoff", true);
+  controller.set("ground_cutoff_height", 0.1);
+  root.set("controller", controller);
+
+  Json launch = Json::object();
+  launch.set("start_position", Json::array({0.0, 0.0, 2.0}));
+  launch.set("start_pitch_up", 0.098);
+  launch.set("start_heading", 0.0);
+  launch.set("launch_speed", 10.5);
+  launch.set("launch_duration", 1.0);
+  launch.set("launch_gain", 15.0);
+  launch.set("launch_max_acceleration", 40.0);
+  root.set("launch", launch);
+
+  Json aero = Json::object();
+  aero.set("air_density", 1.23);
+  aero.set("wind", Json::array({0.0, 0.0, 0.0}));
+  aero.set("acceleration_filter_time", 0.004);
+  Json downwash = Json::object();
+  downwash.set("factor", options.downwash.factor);
+  downwash.set("time_constant", options.downwash.time_constant);
+  aero.set("downwash", downwash);
+  Json wake = Json::object();
+  wake.set("enabled", false);
+  aero.set("wake", wake);
+  aero.set("dynamic_stall", false);
+  aero.set("pitch_rate_effects", false);
+  root.set("aero", aero);
+  return root;
 }
 
 }  // namespace ornithopter

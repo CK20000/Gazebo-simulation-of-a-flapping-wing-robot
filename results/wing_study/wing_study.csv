@@ -1,0 +1,18 @@
+group,variant,trim_pitch_deg,trim_frequency,trim_elevator_deg,trim_aero_power_W,trim_strouhal,trim_trim_result,level_exit,level_height_error_m,level_pitch_up_deg,level_roll_right_deg,level_roll_peak_deg,level_airspeed_mps,level_flap_frequency_hz,level_electrical_power_W,level_motor_current_rms_A,level_pushrod_force_peak_N,level_state_of_charge,level_crashed,trim_note
+section,flat membrane (baseline),4.07,5.24,2.03,6.36,0.19,level flight,0.0,-0.037,4.111,-0.082,0.155,10.548,6.292,13.288,2.79,47.36,0.943,,
+section,cambered plate 4 %,-0.96,4.76,-3.35,4.9,0.18,level flight,0.0,-0.021,-0.613,2.144,3.227,10.481,6.041,12.163,2.689,47.732,0.944,,
+section,"thin low-Re airfoil (6 % thick, 3 % camber)",0.7,4.48,-1.57,4.15,0.17,level flight,0.0,0.0,0.953,-0.938,1.341,10.5,5.636,10.462,2.563,46.666,0.945,,
+section,compliant membrane,7.38,5.73,6.85,11.7,0.21,level flight,0.0,-0.007,7.025,0.01,0.065,10.468,6.073,18.931,3.84,63.662,0.94,,
+feathering,rigid (no feathering),4.39,4.79,2.17,16.48,0.18,level flight,0.0,-0.05,4.365,0.102,0.344,10.545,5.893,27.178,4.789,73.711,0.936,,
+feathering,linear feathering 0.032 (baseline),4.07,5.24,2.03,6.36,0.19,level flight,0.0,-0.037,4.111,-0.082,0.155,10.548,6.292,13.288,2.79,47.36,0.943,,
+feathering,linear feathering 0.045,3.58,6.96,0.56,1.27,0.26,none (no convergence),2,,,,,,,,,,,at t = 3.779 s: ground,
+feathering,linear feathering 0.06,5.35,7.88,3.85,0.91,0.29,none (no convergence),2.0,,,,,,,,,,,at t = 3.244 s: ground,frequency guess 7.0 Hz
+feathering,root feathering 0.02 (uniform),3.85,6.12,2.11,7.17,0.23,level flight,0.0,-0.001,4.277,-0.013,0.085,10.509,7.047,17.645,3.132,51.754,0.941,,
+feathering,root feathering 0.04 (uniform),,,,,,failed: written: build\wing_study\ws_root_feathering_0_04_uniform_trim.csv,2.0,,,,,,,,,,,at t = 2.787 s: ground,
+jointed,one-piece wing (baseline) at 0.5 ms,4.07,5.24,2.03,6.36,0.19,level flight,0.0,-0.038,4.112,-0.094,0.158,10.549,6.325,13.253,2.768,46.833,0.943,,
+jointed,"two-panel wing, hand hinge 0.3 N m/rad",4.22,5.4,2.19,6.31,0.2,level flight,0.0,-0.012,4.353,-0.025,0.274,10.516,6.794,15.407,3.015,56.393,0.942,,
+jointed,"two-panel wing, hand hinge 0.8 N m/rad",4.22,5.4,2.19,6.31,0.2,level flight,0.0,-0.004,4.27,-0.125,0.203,10.53,5.989,14.192,3.023,48.693,0.943,,
+jointed,"two-panel wing, hand hinge 2.0 N m/rad",4.22,5.4,2.19,6.31,0.2,level flight,0.0,-0.004,4.26,-0.103,0.172,10.528,6.202,13.643,2.827,45.49,0.943,,
+jointed,"two-panel wing, hand hinge 0.8 N m/rad, 0.25 ms step (convergence check)",4.22,5.4,2.19,6.31,0.2,level flight,0.0,-0.004,4.27,-0.125,0.204,10.53,5.994,14.21,3.023,48.503,0.943,,
+jointed,"two-panel wing, one-way hand hinge 0.3 N m/rad (stop on the downstroke, folds on the upstroke)",4.22,5.4,2.19,6.31,0.2,level flight,0,-0.038,4.2,-0.055,0.235,10.534,6.443,14.089,2.999,56.791,0.943,,
+jointed,"two-panel wing, one-way hand hinge 0.8 N m/rad (stop on the downstroke, folds on the upstroke)",4.22,5.4,2.19,6.31,0.2,level flight,0,-0.043,4.249,-0.067,0.205,10.548,6.553,13.612,2.806,49.055,0.943,,

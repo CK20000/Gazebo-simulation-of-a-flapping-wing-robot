@@ -55,10 +55,11 @@
 #include <gz/sim/components/Pose.hh>
 #include <gz/transport/Node.hh>
 
-#include "bird2/gz_adapters.hh"
+#include "ornithopter_sim/gz_adapters.hh"
 
 namespace bird2_gz
 {
+using namespace ornithopter_gz;
 namespace
 {
 const char kGuiTrackTopic[] = "/gui/track";

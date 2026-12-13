@@ -1,0 +1,83 @@
+{
+ "name": "concept A iteration 1 (dual crank four-bar, pinned eyes)",
+ "airframe": "airframes/bird3/airframe.json",
+ "parts": [
+  {
+   "name": "crank pin",
+   "type": "cantilever_pin",
+   "load": "pushrod",
+   "d_mm": 2.0,
+   "arm_mm": 2.0,
+   "material": "al7075",
+   "note": "2 mm pin machined on the 7075 crank, eye 3 mm thick"
+  },
+  {
+   "name": "rocker pin",
+   "type": "cantilever_pin",
+   "load": "pushrod",
+   "d_mm": 2.0,
+   "arm_mm": 2.0,
+   "material": "al7075",
+   "note": "2 mm pin on the 7075 horn"
+  },
+  {
+   "name": "pushrod",
+   "type": "column",
+   "load": "pushrod",
+   "d_mm": 2.0,
+   "length_mm": 27.91,
+   "E_GPa": 120.0,
+   "I_mm4": 2.0,
+   "material": "cfrp_ud",
+   "note": "CFRP strip 3 x 2 mm (weak axis)"
+  },
+  {
+   "name": "rocker horn",
+   "type": "beam_rect",
+   "load": "pushrod",
+   "moment_arm_mm": 16.0,
+   "t_mm": 2.0,
+   "w_mm": 6.0,
+   "material": "al7075",
+   "note": "6 mm wide horn next to the hub"
+  },
+  {
+   "name": "horn-to-tube bond",
+   "type": "bond",
+   "load": "pushrod_torque",
+   "d_mm": 6.0,
+   "length_mm": 2.0,
+   "material": "epoxy_bond",
+   "note": "horn bonded on the 6 mm wing tube over its 2 mm thickness"
+  },
+  {
+   "name": "wing root tube in torsion",
+   "type": "tube_torsion",
+   "load": "pushrod_torque",
+   "do_mm": 6.0,
+   "di_mm": 3.2,
+   "material": "cfrp_tube_shear",
+   "note": "carbon tube 6/3.2 between horn and spar socket"
+  },
+  {
+   "name": "torsion bar",
+   "type": "shaft_torsion",
+   "load": "spring_torque",
+   "d_mm": 2.8,
+   "material": "ti64",
+   "note": "Ti-6Al-4V 2.8 mm, active 133 mm"
+  },
+  {
+   "name": "hinge bushings",
+   "type": "bushing",
+   "load": "pushrod",
+   "d_mm": 6.0,
+   "length_mm": 2.0,
+   "count": 2,
+   "material": "pa66gf30",
+   "pv_limit": 1.75,
+   "pressure_limit_MPa": 35.0,
+   "note": "two flanged sintered-bronze bushings 6 x 2 mm per wing"
+  }
+ ]
+}

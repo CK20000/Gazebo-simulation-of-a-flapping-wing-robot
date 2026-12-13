@@ -25,6 +25,10 @@ struct StripGeometry {
 struct SurfaceGeometry {
   std::string name;
   std::vector<StripGeometry> strips;
+  /// Strip boundaries (strips.size() + 1 entries, root to tip): leading-edge point (link frame) and
+  /// chord.  The vortex wake hangs its lattice on them.
+  std::vector<Vec3> boundary_leading_edge;
+  std::vector<double> boundary_chord;
   Vec3 chord_axis{1.0, 0.0, 0.0};   ///< unit, link frame: trailing edge -> leading edge of the untwisted surface
   Vec3 normal_axis{0.0, 1.0, 0.0};  ///< unit, link frame: lower -> upper side of the untwisted surface
 
@@ -84,7 +88,12 @@ struct SurfaceModel {
   TwistModel twist;
   MembraneParams membrane;
   UnsteadyParams unsteady;
+  DynamicStallParams dynamic_stall;
   double added_mass_factor{1.0};  ///< multiplies the flat-plate added mass (pi/4) rho c^2 per unit span
+  /// true: the strips' own pitching about the leading edge (rate of the passive twist) moves the
+  /// 3/4-chord point and accelerates the mid chord - the "rotational" circulation and added mass of
+  /// a twisting wing.  false (v2): only the motion of the link counts.
+  bool pitch_rate_effects{false};
 };
 
 /// What a compliant surface remembers from one step to the next.
@@ -95,15 +104,29 @@ struct SurfaceState {
   std::vector<double> lag_2;
   std::vector<double> previous_alpha;  ///< per strip: angle of attack of the previous step [rad]
   bool alpha_known{false};
+  // Dynamic stall (Goman-Khrabrov): attached fraction per strip, the previous |alpha - alpha0| and its
+  // low-pass filtered rate.
+  std::vector<double> attached;
+  std::vector<double> previous_magnitude;
+  std::vector<double> magnitude_rate;
+  bool magnitude_known{false};
+  // Pitch rate of the strips: twist of the previous step and its filtered rate and acceleration.
+  std::vector<double> previous_strip_twist;
+  std::vector<double> strip_twist_rate;
+  std::vector<double> strip_twist_acceleration;
+  bool twist_known{false};
+  // Written by every call (read by the vortex wake): twist and bound circulation of each strip.
+  std::vector<double> strip_twist;  ///< [rad], leading edge up positive
+  std::vector<double> circulation;  ///< [m^2/s], along the strip from its root-side to its tip-side boundary
+  std::vector<double> lift_coefficient;  ///< [-] of the last call
+  /// Degree of separation used by the last call that did not freeze it.  While freeze_separation is
+  /// set (the wake's circulation solve inside one step) these values are used instead of the polar's:
+  /// separation follows the flow over chord lengths, not within one step, and with it frozen the
+  /// coupled lifting-line problem of a stalled strip stays well posed.
+  std::vector<double> separation;
+  bool freeze_separation{false};
 
-  void reset() {
-    camber.clear();
-    twist = 0.0;
-    lag_1.clear();
-    lag_2.clear();
-    previous_alpha.clear();
-    alpha_known = false;
-  }
+  void reset() { *this = SurfaceState{}; }
 };
 
 /// Camber ratio (camber / unsupported length) of a skin strip under a uniform pressure difference:
@@ -150,11 +173,14 @@ struct SurfaceLoads {
 SurfaceLoads computeSurfaceLoads(const SurfaceModel& model, const SurfaceMotion& motion, const Vec3& air_velocity,
                                  double air_density, bool keep_strip_detail = false);
 
-/// The same with the memory of a compliant surface: `state` is read (camber and twist of the
-/// previous step shape the wing) and then advanced by `dt`.  With a null state, or with the
-/// membrane switched off, the surface is rigid and the result equals the call above.
+/// The same with the memory of the surface: `state` is read (camber and twist of a compliant skin,
+/// lag states of the unsteady lift, dynamic-stall states) and then advanced by `dt`.  With a null
+/// state every option that needs memory is off and the result equals the call above.
+/// `induced` (optional, one entry per strip, world axes) is the velocity the vortex wake induces at
+/// the strip; it is added to `air_velocity` for that strip.
 SurfaceLoads computeSurfaceLoads(const SurfaceModel& model, const SurfaceMotion& motion, const Vec3& air_velocity,
-                                 double air_density, bool keep_strip_detail, double dt, SurfaceState* state);
+                                 double air_density, bool keep_strip_detail, double dt, SurfaceState* state,
+                                 const std::vector<Vec3>* induced = nullptr);
 
 /// Builds evenly spaced strips from a planform table (span fraction -> chord and leading-edge offset).
 struct PlanformStation {

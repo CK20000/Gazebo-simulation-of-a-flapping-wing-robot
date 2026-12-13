@@ -1,0 +1,10 @@
+# text files are stored and checked out with LF line endings (the simulator is built and run under Linux)
+* text=auto eol=lf
+*.FCStd binary
+*.step binary
+*.stp binary
+*.stl binary
+*.png binary
+*.npz binary
+*.brep binary
+*.dxf text eol=lf

@@ -1,19 +1,28 @@
-// Flapping drive: battery -> DC motor -> gearbox -> crank -> pushrods -> wing levers.
+// Flapping drive: battery -> speed controller -> DC motor -> gearbox -> crank -> pushrods -> wing levers.
 //
-// The crank is a state of this model (angle and speed).  Each wing is tied to the crank by its
-// pushrod, modelled as a stiff spring-damper between the wing angle demanded by the crank-rocker
-// kinematics and the actual wing angle.  The torque that the pushrod puts on a wing is returned
-// to the simulator (it replaces the old SetPosition call); its reaction loads the crank, so the
-// motor feels wing inertia and aerodynamic hinge moments.
+// The crank is a state of this model (angle and speed).  Each driven wing is tied to the crank by its
+// pushrod, modelled as a stiff spring-damper between the wing angle the mechanism demands and the
+// actual wing angle; the torque it puts on the wing joint is returned to the simulator.  Its reaction
+// loads the crank, so the motor feels wing inertia, hinge springs and aerodynamic hinge moments.
+//
+// Optional parts:
+//   hinge springs   a torsion spring or elastic band at every driven hinge (elastic energy storage:
+//                   it takes up the wing's kinetic energy at the stroke reversals)
+//   battery         LiPo pack with internal resistance and state of charge (voltage sag)
+//   prescribed      no motor: the crank turns at exactly the commanded frequency (servo or idealised
+//                   drive); the mechanism and the pushrods are the same
 #pragma once
 
+#include <string>
+#include <vector>
+
 #include "ornithopter/control.hpp"
-#include "ornithopter/crank_rocker.hpp"
+#include "ornithopter/mechanism.hpp"
 
 namespace ornithopter {
 
 struct MotorParams {
-  double supply_voltage{11.1};      ///< battery voltage [V] (3S LiPo)
+  double supply_voltage{11.1};      ///< battery voltage without a battery model [V] (3S LiPo)
   double torque_constant{0.0055};   ///< [N m / A]; equals the back-EMF constant [V s / rad] (about 1740 rpm/V)
   double winding_resistance{0.30};  ///< [ohm]
   double no_load_current{0.4};      ///< [A]; friction torque = torque_constant * no_load_current
@@ -34,21 +43,34 @@ struct MotorOutput {
 /// Steady-state DC motor (inductance neglected) seen from the crank shaft.
 MotorOutput evaluateMotor(const MotorParams& params, double voltage, double crank_speed);
 
+/// LiPo pack.  Open-circuit voltage per cell falls from full to empty along a typical discharge
+/// curve (flat in the middle); the terminal voltage sags by current x internal resistance.
+struct BatteryParams {
+  bool enabled{false};              ///< false: the motor sees motor.supply_voltage, always
+  int cells{3};
+  double capacity_mah{1000.0};
+  double internal_resistance{0.045};  ///< whole pack [ohm]
+  double initial_charge{1.0};       ///< state of charge at the start, 0 .. 1
+  double cutoff_cell_voltage{3.3};  ///< the speed controller stops below this terminal voltage per cell [V]
+};
+
+/// Open-circuit voltage of one LiPo cell at a state of charge (0 .. 1) [V].
+double lipoCellVoltage(double state_of_charge);
+
 struct LinkageParams {
-  CrankRockerGeometry geometry{};
   double coupling_stiffness{150.0};      ///< pushrod + lever stiffness at the wing hinge [N m / rad]
   double coupling_damping{0.6};          ///< [N m s / rad]
-  /// Stiffness and damping against a *difference* between the two wing angles (one wing up, the
-  /// other down).  That motion works against the roll inertia of the fuselage alone, which is about
-  /// 50 times smaller than the inertia of the wings: with the full pushrod stiffness it would be a
-  /// 370 Hz mode that a 1 ms simulation step cannot integrate (the free-flying bird diverges).
-  /// These values keep the mode at about 130 Hz, well damped; the largest asymmetric load in
-  /// flight changes the wing difference by less than 0.3 deg.
+  /// Stiffness and damping against a *difference* between the wing angles (one wing up, the other
+  /// down) beyond what the mechanism demands.  That motion works against the roll inertia of the
+  /// fuselage alone: with the full pushrod stiffness it is a fast mode that a 1 ms step cannot
+  /// integrate (v2, docs/physics_model.md).
   double differential_stiffness{20.0};   ///< [N m / rad]
   double differential_damping{0.02};     ///< [N m s / rad]
   double coupling_torque_limit{6.0};     ///< bound on the pushrod torque on one wing [N m]
-  double crank_inertia{2.0e-5};          ///< crank + output gear [kg m^2]
+  double crank_inertia{2.0e-5};          ///< crank(s) + output gears [kg m^2]
   double crank_viscous_friction{2.0e-4}; ///< [N m s / rad]
+  double spring_stiffness{0.0};          ///< hinge spring of every driven wing [N m / rad]; 0 = none
+  double spring_rest_angle{0.0};         ///< wing angle at which the spring is relaxed [rad]
 };
 
 struct SpeedControlParams {
@@ -59,11 +81,26 @@ struct SpeedControlParams {
   double min_frequency{0.2};    ///< commands below this switch the motor off [Hz]
 };
 
+/// One wing joint driven by the mechanism.
+struct DrivenWing {
+  int side{0};       ///< 0: left four-bar, 1: right four-bar
+  double gain{1.0};  ///< wing angle = gain * mechanism angle (-1 for a wing that moves against its side, e.g. X-wings)
+};
+
 struct FlapDriveParams {
+  bool prescribed{false};           ///< true: ideal crank speed, no motor model
+  FourBarGeometry four_bar{};       ///< left four-bar; the right one is its mirror image (dual/single crank)
+  PlaneCrankGeometry plane_crank{}; ///< left linkage of the plane_crank layout
+  MechanismLayout layout{MechanismLayout::kDualCrank};
   MotorParams motor{};
+  BatteryParams battery{};
   LinkageParams linkage{};
   SpeedControlParams speed{};
+  std::vector<DrivenWing> wings{{0, 1.0}, {1, 1.0}};
 };
+
+/// The mechanism the parameters describe (four-bars or plane crank, by layout).
+FlapMechanism makeFlapMechanism(const FlapDriveParams& params);
 
 /// Flap angle and rate of one wing, "tip up" positive.
 struct WingState {
@@ -78,16 +115,29 @@ struct DriveSample {
   double crank_speed{0.0};          ///< [rad/s]
   double phase{0.0};                ///< position inside the wingbeat, 0..1
   double target_frequency{0.0};     ///< slew-limited frequency command [Hz]
-  double wing_angle_demand{0.0};    ///< wing angle asked by the linkage [rad]
+  double wing_angle_demand{0.0};    ///< wing angle asked by the linkage (first wing) [rad]
   double wing_rate_demand{0.0};     ///< [rad/s]
-  double voltage{0.0};              ///< [V]
-  double current{0.0};              ///< [A]
+  double voltage{0.0};              ///< motor voltage [V]
+  double current{0.0};              ///< motor current [A]
   double motor_torque{0.0};         ///< motor shaft torque [N m]
   double crank_torque{0.0};         ///< torque at the crank [N m]
   double electrical_power{0.0};     ///< [W]
   double mechanical_power{0.0};     ///< crank torque * crank speed [W]
-  double left_up_torque{0.0};       ///< pushrod torque on the left wing, tip-up positive [N m]
-  double right_up_torque{0.0};      ///< pushrod torque on the right wing, tip-up positive [N m]
+  double battery_voltage{0.0};      ///< terminal voltage [V]
+  double battery_current{0.0};      ///< [A]
+  double state_of_charge{1.0};      ///< 0 .. 1
+  double pushrod_force{0.0};        ///< largest pushrod force of the wings now [N]
+  std::vector<double> up_torque;    ///< torque on every driven wing joint, tip-up positive [N m] (pushrod + spring)
+  double left_up_torque{0.0};       ///< first wing (v2 naming) [N m]
+  double right_up_torque{0.0};      ///< second wing [N m]
+  // Per driven wing, for the strength checks of the linkage (tools/linkage_loads.py):
+  std::vector<double> wing_angle;      ///< flap angle of the wing, tip up positive [rad]
+  std::vector<double> wing_demand;     ///< angle the linkage asks of the wing [rad]
+  std::vector<double> pushrod_torque;  ///< hinge torque the pushrod applies, tip up positive [N m]
+  std::vector<double> pushrod_axial;   ///< axial pushrod force [N]; + = compression, i.e. the rod pushes the wing
+                                       ///< up (true for every linkage whose rod drives the lever from below)
+  std::vector<double> lever_arm;       ///< effective lever arm of the rod about the hinge [m]
+  std::vector<double> spring_torque;   ///< hinge spring torque on the wing, tip up positive [N m]
   long wingbeat_index{0};           ///< completed crank revolutions
 };
 
@@ -106,6 +156,9 @@ struct WingbeatDriveSummary {
   double electrical_power_mean{0.0};
   double voltage_mean{0.0};
   double current_mean{0.0};
+  double current_rms{0.0};
+  double pushrod_force_peak{0.0};
+  double state_of_charge{1.0};
 };
 
 class FlapDrive {
@@ -116,6 +169,10 @@ class FlapDrive {
   void reset();
 
   /// Advances the drive by dt.  `frequency_command` in Hz; `enabled` false switches the motor off.
+  /// `wings` holds one state per entry of params.wings.
+  const DriveSample& update(double time, double dt, double frequency_command, bool enabled,
+                            const std::vector<WingState>& wings);
+  /// Two-wing form (v2).
   const DriveSample& update(double time, double dt, double frequency_command, bool enabled, const WingState& left,
                             const WingState& right);
 
@@ -124,11 +181,15 @@ class FlapDrive {
   const WingbeatDriveSummary& lastWingbeat() const { return last_wingbeat_; }
 
   const DriveSample& sample() const { return sample_; }
-  const CrankRocker& mechanism() const { return mechanism_; }
+  const FlapMechanism& mechanism() const { return mechanism_; }
   const FlapDriveParams& params() const { return params_; }
+  double stateOfCharge() const { return state_of_charge_; }
 
   /// Inertia of rotor, gears and crank referred to the crank shaft [kg m^2].
   double reflectedInertia() const;
+  /// Wing angle the mechanism demands of wing `index` at crank angle psi.
+  double demandedAngle(std::size_t index, double crank_angle) const;
+  double demandedRatio(std::size_t index, double crank_angle) const;
 
  private:
   struct Accumulator {
@@ -142,10 +203,12 @@ class FlapDrive {
     double electrical_energy{0.0};
     double voltage{0.0};
     double current{0.0};
+    double current_squared{0.0};
+    double pushrod_force_peak{0.0};
   };
 
   FlapDriveParams params_;
-  CrankRocker mechanism_;
+  FlapMechanism mechanism_;
   RateLimiter frequency_limiter_;
   double speed_integral_{0.0};
   double crank_angle_{0.0};
@@ -153,6 +216,8 @@ class FlapDrive {
   bool synchronised_{false};
   long revolutions_{0};
   bool wingbeat_completed_{false};
+  double state_of_charge_{1.0};
+  double last_battery_current_{0.0};
   Accumulator accumulator_{};
   DriveSample sample_{};
   WingbeatDriveSummary last_wingbeat_{};

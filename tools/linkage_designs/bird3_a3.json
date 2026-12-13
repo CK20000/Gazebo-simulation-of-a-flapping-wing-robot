@@ -1,0 +1,113 @@
+{
+ "name": "concept A iteration 4 (bird3: double-shear pins, PTFE-bronze bushed rod eyes, Ti-6Al-4V rockers, 5 mm spar, MR104 journals)",
+ "airframe": "airframes/bird3/airframe.json",
+ "parts": [
+  {
+   "name": "crank pin",
+   "type": "double_shear_pin",
+   "load": "pushrod",
+   "d_mm": 3.0,
+   "gap_mm": 3.6,
+   "material": "steel_hardened",
+   "note": "3 mm hardened ground pin between the two 7075 webs (gap 3.6 mm)"
+  },
+  {
+   "name": "crank webs",
+   "type": "beam_rect",
+   "load": "pushrod",
+   "moment_arm_mm": 3.42,
+   "t_mm": 2.0,
+   "w_mm": 7.0,
+   "material": "al7075",
+   "note": "two 2 mm webs, each F/2 at the crank radius 6.84 mm, 7 mm wide at the pin boss"
+  },
+  {
+   "name": "rod-eye bushes (crank and lever end)",
+   "type": "bushing",
+   "load": "pushrod",
+   "material": "pom",
+   "note": "PTFE-lined bronze bush 3x4.5x3 (DU 0303 type): dynamic 140 MPa, PV 1.8 MPa m/s continuous, 3.6 short",
+   "d_mm": 3.0,
+   "length_mm": 3.0,
+   "count": 1,
+   "pv_limit": 1.8,
+   "pressure_limit_MPa": 140.0,
+   "relative_motion": "rotation"
+  },
+  {
+   "name": "pushrod (7075 dog-bone)",
+   "type": "column",
+   "load": "pushrod",
+   "w_mm": 4.0,
+   "t_mm": 3.0,
+   "length_mm": 22.47,
+   "E_GPa": 71.7,
+   "material": "al7075",
+   "note": "shank 4 x 3 mm (eye width 3), buckling about the thin axis over the full length"
+  },
+  {
+   "name": "lever pin",
+   "type": "double_shear_pin",
+   "load": "pushrod",
+   "d_mm": 3.0,
+   "gap_mm": 3.6,
+   "material": "steel_hardened",
+   "note": "3 mm pin across the clevis cheeks"
+  },
+  {
+   "name": "clevis cheeks",
+   "type": "beam_rect",
+   "load": "pushrod",
+   "moment_arm_mm": 10.0,
+   "t_mm": 1.5,
+   "w_mm": 8.0,
+   "material": "ti64",
+   "note": "Ti-6Al-4V rocker: two 1.5 mm cheeks, each F/2 at the 20 mm lever; root 8 mm wide"
+  },
+  {
+   "name": "rocker shaft in torsion",
+   "type": "tube_torsion",
+   "load": "pushrod_torque",
+   "do_mm": 6.0,
+   "di_mm": 4.0,
+   "material": "ti64",
+   "note": "Ti-6Al-4V rocker shaft 6/4 (integral with the clevis)"
+  },
+  {
+   "name": "wing spar root in bending",
+   "type": "round_bending",
+   "load": "pushrod_torque",
+   "d_mm": 5.0,
+   "material": "cfrp_ud",
+   "note": "5 mm pultruded carbon rod at the socket exit (socket 8 mm)"
+  },
+  {
+   "name": "rocker bearings",
+   "type": "ball_bearing",
+   "load": "pushrod",
+   "load_factor": 0.75,
+   "C_N": 495.0,
+   "C0_N": 218.0,
+   "material": "bearing",
+   "note": "MR106ZZ (6x10x3) front and rear bulkhead, 3/4 of the pushrod force on one; L10 as rotation (conservative for +-20 deg)"
+  },
+  {
+   "name": "crank journal bearings",
+   "type": "ball_bearing",
+   "load": "pushrod",
+   "load_factor": 0.6,
+   "C_N": 450.0,
+   "C0_N": 190.0,
+   "material": "bearing",
+   "note": "MR104ZZ (4x10x4), two per crank + gear mesh"
+  },
+  {
+   "name": "torsion bar",
+   "type": "shaft_torsion",
+   "load": "spring_torque",
+   "d_mm": 3.0,
+   "material": "ti64",
+   "note": "Ti-6Al-4V 3.0 mm, 170 mm active"
+  }
+ ]
+}

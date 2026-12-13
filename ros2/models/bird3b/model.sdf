@@ -1,0 +1,166 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="bird3b">
+    <!-- written by tools/ornithopter_import from airframe.json; the physics is in airframe.json -->
+    <link name="dummy">
+      <pose>0 0 0 0 -0 0</pose>
+      <inertial>
+        <pose>0.066857 0.022893 0.000137 0 0 0</pose>
+        <mass>0.354092</mass>
+        <inertia><ixx>0.000363913</ixx><ixy>1.51669e-06</ixy><ixz>0.000272508</ixz><iyy>0.001866</iyy><iyz>-7.41908e-07</iyz><izz>0.00161755</izz></inertia>
+      </inertial>
+      <visual name="visual_90">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry><mesh><uri>model://bird3b/meshes/bird3b_frame_kit.stl</uri><scale>1 1 1</scale></mesh></geometry>
+        <material><ambient>0.13 0.21 0.28 1</ambient><diffuse>0.13 0.21 0.28 1</diffuse></material>
+      </visual>
+      <visual name="visual_91">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry><mesh><uri>model://bird3b/meshes/bird3b_parts.stl</uri><scale>1 1 1</scale></mesh></geometry>
+        <material><ambient>0.52 0.6 0.68 1</ambient><diffuse>0.52 0.6 0.68 1</diffuse></material>
+      </visual>
+      <visual name="visual_92">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry><mesh><uri>model://bird3b/meshes/bird3b_head.stl</uri><scale>1 1 1</scale></mesh></geometry>
+        <material><ambient>0.94 0.43 0.08 1</ambient><diffuse>0.94 0.43 0.08 1</diffuse></material>
+      </visual>
+      <collision name="collision_99">
+        <pose>-0.02299998 0.023 0.0274 0 0 0</pose>
+        <geometry><box><size>0.478000 0.076735 0.149200</size></box></geometry>
+      </collision>
+    </link>
+    <link name="link_4">
+      <pose>0 0.048 0.0375 1.5708 -0 0</pose>
+      <inertial>
+        <pose>0.055484 0.021561 -0.197333 0 0 0</pose>
+        <mass>0.024125</mass>
+        <inertia><ixx>0.000532406</ixx><ixy>-6.37281e-06</ixy><ixz>7.50416e-05</ixz><iyy>0.000596674</iyy><iyz>5.34479e-05</iyz><izz>7.55914e-05</izz></inertia>
+      </inertial>
+      <collision name="collision_0">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry><mesh><uri>model://bird3b/meshes/left_wing_plate.stl</uri></mesh></geometry>
+      </collision>
+      <visual name="visual_90">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry><mesh><uri>model://bird3b/meshes/left_wing_structure.stl</uri><scale>1 1 1</scale></mesh></geometry>
+        <material><ambient>0.13 0.21 0.28 1</ambient><diffuse>0.13 0.21 0.28 1</diffuse></material>
+      </visual>
+      <visual name="visual_91">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry><mesh><uri>model://bird3b/meshes/left_wing_sail.stl</uri><scale>1 1 1</scale></mesh></geometry>
+        <material><ambient>0.85 0.91 0.94 1</ambient><diffuse>0.85 0.91 0.94 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="link_6">
+      <pose>0.109 -0.002 0.0375 1.5708 7e-06 7e-06</pose>
+      <inertial>
+        <pose>-0.053518 0.02156 0.197333 0 0 0</pose>
+        <mass>0.024125</mass>
+        <inertia><ixx>0.000532407</ixx><ixy>-6.37289e-06</ixy><ixz>-7.50381e-05</ixz><iyy>0.000596674</iyy><iyz>-5.34485e-05</iyz><izz>7.55904e-05</izz></inertia>
+      </inertial>
+      <collision name="collision_0">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry><mesh><uri>model://bird3b/meshes/right_wing_plate.stl</uri></mesh></geometry>
+      </collision>
+      <visual name="visual_90">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry><mesh><uri>model://bird3b/meshes/right_wing_structure.stl</uri><scale>1 1 1</scale></mesh></geometry>
+        <material><ambient>0.13 0.21 0.28 1</ambient><diffuse>0.13 0.21 0.28 1</diffuse></material>
+      </visual>
+      <visual name="visual_91">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry><mesh><uri>model://bird3b/meshes/right_wing_sail.stl</uri><scale>1 1 1</scale></mesh></geometry>
+        <material><ambient>0.85 0.91 0.94 1</ambient><diffuse>0.85 0.91 0.94 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="link_8">
+      <pose>-0.14971 0.023 0.0265 1.5708 -0 0</pose>
+      <inertial>
+        <pose>-0.116286 0.000306 -0.032394 0 0 0</pose>
+        <mass>0.004977</mass>
+        <inertia><ixx>4.81014e-06</ixx><ixy>1.87695e-07</ixy><ixz>-3.66555e-06</ixz><iyy>3.28582e-05</iyy><iyz>7.68218e-08</iyz><izz>2.80755e-05</izz></inertia>
+      </inertial>
+      <collision name="collision_0">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry><mesh><uri>model://bird3b/meshes/left_tail_plate.stl</uri></mesh></geometry>
+      </collision>
+      <visual name="visual_90">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry><mesh><uri>model://bird3b/meshes/left_tail_structure.stl</uri><scale>1 1 1</scale></mesh></geometry>
+        <material><ambient>0.13 0.21 0.28 1</ambient><diffuse>0.13 0.21 0.28 1</diffuse></material>
+      </visual>
+      <visual name="visual_91">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry><mesh><uri>model://bird3b/meshes/left_tail_sail.stl</uri><scale>1 1 1</scale></mesh></geometry>
+        <material><ambient>0.85 0.91 0.94 1</ambient><diffuse>0.85 0.91 0.94 1</diffuse></material>
+      </visual>
+    </link>
+    <link name="link_10">
+      <pose>-0.14971 0.023 0.0265 1.5708 -0 0</pose>
+      <inertial>
+        <pose>-0.116286 0.000306 0.032394 0 0 0</pose>
+        <mass>0.004977</mass>
+        <inertia><ixx>4.81014e-06</ixx><ixy>1.87722e-07</ixy><ixz>3.66555e-06</ixz><iyy>3.28582e-05</iyy><iyz>-7.68569e-08</iyz><izz>2.80755e-05</izz></inertia>
+      </inertial>
+      <collision name="collision_0">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry><mesh><uri>model://bird3b/meshes/right_tail_plate.stl</uri></mesh></geometry>
+      </collision>
+      <visual name="visual_90">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry><mesh><uri>model://bird3b/meshes/right_tail_structure.stl</uri><scale>1 1 1</scale></mesh></geometry>
+        <material><ambient>0.13 0.21 0.28 1</ambient><diffuse>0.13 0.21 0.28 1</diffuse></material>
+      </visual>
+      <visual name="visual_91">
+        <pose>0 0 0 0 0 0</pose>
+        <geometry><mesh><uri>model://bird3b/meshes/right_tail_sail.stl</uri><scale>1 1 1</scale></mesh></geometry>
+        <material><ambient>0.85 0.91 0.94 1</ambient><diffuse>0.85 0.91 0.94 1</diffuse></material>
+      </visual>
+    </link>
+    <joint name="joint_4" type="revolute">
+      <parent>dummy</parent>
+      <child>link_4</child>
+      <pose>0 0 0 0 0 0</pose>
+      <axis>
+        <xyz>-1 0 0</xyz>
+        <limit><lower>-0.45</lower><upper>0.45</upper><effort>8</effort><velocity>80</velocity></limit>
+        <dynamics><damping>0.001</damping></dynamics>
+      </axis>
+    </joint>
+    <joint name="joint_6" type="revolute">
+      <parent>dummy</parent>
+      <child>link_6</child>
+      <pose>0 0 0 0 0 0</pose>
+      <axis>
+        <xyz>-1 0 0</xyz>
+        <limit><lower>-0.45</lower><upper>0.45</upper><effort>8</effort><velocity>80</velocity></limit>
+        <dynamics><damping>0.001</damping></dynamics>
+      </axis>
+    </joint>
+    <joint name="joint_8" type="revolute">
+      <parent>dummy</parent>
+      <child>link_8</child>
+      <pose>0 0 0 0 0 0</pose>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit><lower>-0.52</lower><upper>0.52</upper><effort>1</effort><velocity>20</velocity></limit>
+        <dynamics><damping>0.0005</damping></dynamics>
+      </axis>
+    </joint>
+    <joint name="joint_10" type="revolute">
+      <parent>dummy</parent>
+      <child>link_10</child>
+      <pose>0 0 0 0 0 0</pose>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit><lower>-0.52</lower><upper>0.52</upper><effort>1</effort><velocity>20</velocity></limit>
+        <dynamics><damping>0.0005</damping></dynamics>
+      </axis>
+    </joint>
+    <plugin filename="ornithopter_system" name="ornithopter_gz::OrnithopterSystem">
+      <airframe>bird3b/airframe.json</airframe>
+      <namespace>bird3b</namespace>
+      <publish_rate>50</publish_rate>
+    </plugin>
+  </model>
+</sdf>

@@ -56,28 +56,28 @@
     </model>
 
     <include>
-      <uri>model://bird2</uri>
-      <name>bird2</name>
-      <pose>0 0 1 0 0 0</pose>
+      <uri>model://{{MODEL}}</uri>
+      <name>{{MODEL}}</name>
+      <pose>{{SPAWN_POSE}}</pose>
     </include>
 
     <!-- Camera rig: an empty model that sits at the bird, level, turned to its heading.  The camera
          of the Gazebo window follows it from behind (ros2/src/chase_camera_system.cpp), so the bird
          can be flown like in a game.  "chase:=false" on the launch command line, or
          <enabled>false</enabled> here, leaves the camera of the window free. -->
-    <model name="bird2_chase_camera">
+    <model name="{{MODEL}}_chase_camera">
       <static>true</static>
       <pose>0 0 1.15 0 0 0</pose>
       <link name="rig"/>
-      <plugin filename="bird2_chase_camera_system" name="bird2_gz::ChaseCameraSystem">
-        <target>bird2</target>
+      <plugin filename="ornithopter_chase_camera_system" name="bird2_gz::ChaseCameraSystem">
+        <target>{{MODEL}}</target>
         <distance>2.6</distance>
         <height>0.8</height>
         <look_up>0.15</look_up>
         <turn_time>0.35</turn_time>
         <gain>1.0</gain>
         <enabled>true</enabled>
-        <topic_namespace>bird2</topic_namespace>
+        <topic_namespace>{{MODEL}}</topic_namespace>
       </plugin>
     </model>
   </world>

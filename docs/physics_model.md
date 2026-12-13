@@ -1,4 +1,102 @@
-# Physics model of bird2 (library `core/`)
+# Physics model (library `core/`)
+
+Everything is plain C++17 in `core/`, used unchanged by the stand-alone simulator `ornithopter_cli`, the unit tests and
+the Gazebo Harmonic system (`ros2/src/ornithopter_system.cpp`).  Part I describes what v3 adds and changes; Part II is
+v2's base model (blade elements, polars, drive, controllers), which v3 keeps and generalises from bird2 to any airframe
+(`docs/airframe_format.md`).
+
+# Part I - v3
+
+## I.1 Any airframe
+
+v2 had bird2 compiled in.  v3 reads everything from `airframe.json`: a tree of rigid links with revolute or fixed
+joints (`multibody.cpp`, articulated-body dynamics), any number of lifting surfaces on any links with their own
+planforms and polars, a body with drag, keel and fin, a drive (motor, gearbox, mechanism, linkage compliance, hinge
+springs, battery), control surfaces with servos, and the controllers.  bird2 is one airframe among others
+(`airframes/bird2/airframe.json`, exported from v2's code: `ornithopter_cli export-bird2`) and flies exactly as in v2
+(the regression test compares every printed digit of a 30 s flight).
+
+## I.2 Vortex wake (`wake.cpp`)
+
+The quasi-steady model of v2 gives each strip a lift from its local angle of attack, with a finite-wing correction and,
+at the tail, a lagged downwash.  v3 adds an unsteady lifting-line / vortex-ring wake (`aero.wake.enabled`, on for the
+v3 airframes):
+
+* every strip carries a bound vortex at its quarter-chord line; every `shed_interval` (5 ms) the bound circulation of
+  the last interval is shed as a row of vortex rings that convect with the free stream (wind included);
+* the rings are kept for `length` (0.12 s, about 1.3 wing chords per wingbeat at cruise); beyond the oldest row the
+  mean wake is closed by semi-infinite trailing vortices (`closure`), so the induced drag and downwash of a long wake
+  are kept and the starting vortex (Wagner effect) is not lost;
+* the bound circulation is solved implicitly each `solve_interval` (2 ms) from the influence of the attached rings on
+  every strip (Newton, `newton_iterations`, with a line search): the explicit, one-step-lagged coupling was unstable
+  (loop gain ~ chord / strip width);
+* partner surfaces (left/right wing) share one root vortex when their roots are closer than `merge_root_distance`;
+* every surface feels every wake: wing-wing interference, the wing's wake at the tail (replaces v2's downwash
+  model), and with `ground_effect` mirror images below the ground;
+* low-aspect-ratio surfaces (aspect ratio < `min_aspect_ratio` = 3, e.g. a tail of AR 2) keep their finite-wing polar
+  and shed no wake but feel the others' (their Newton solve diverged);
+* regularised vortex cores of `core_fraction` (0.1 of the strip width) for the bound / attached
+  vortices and `wake_core_chord_fraction` (0.15 of the mean chord) for the shed rings.  **At high flapping
+  frequency and low advance ratio the wing passes close to its own last wake rows**; with thin cores this gave
+  intermittent induced-velocity spikes in bird3's climbs at the frequency limit (the airspeed jumps 2-3 m/s in one
+  10 ms sample, then the aircraft departs in roll).  Two parameters handle it: a larger shed-vortex core (the v3
+  airframes use 0.3 chord) and **`max_induced_speed`** (bird3: 3 m/s), a cap on the velocity the shed wake
+  induces at any strip.  Normal induced velocities are a few tenths of a m/s, so the cap changes cruise power by
+  0.2 % and only acts on the singular events; with it bird3's climbs at the limit are smooth (largest airspeed
+  change between two samples 0.2 m/s instead of 2.3 m/s).  Signature of the problem in your own runs: a jump in
+  `airspeed_mps` of more than ~0.5 m/s between two rows of `flight_history.csv`; remedy: set
+  `aero.wake.max_induced_speed` to about a third of the flight speed.
+
+Cost: bird2 with all v3 physics runs 2.3 x faster than real time on the development PC (quasi-steady: 39 x);
+`ornithopter_cli timing` measures it on yours.
+
+Tests (`core/tests`): lifting-line lift slope and induced drag of an elliptic wing against Prandtl's theory, the
+Wagner indicial lift after an impulsive start, ground-effect lift increase, the wake convected by the wind.
+
+## I.3 Dynamic stall and pitch-rate terms
+
+* **Goman-Khrabrov separation** (`aero.dynamic_stall`): the attached-flow fraction $p$ of every strip lags its
+  static value, $\tau_1 \dot p + p = p_0(\alpha - \tau_2 \dot\alpha)$, with `separation_delay` $\tau_1$ and
+  `rate_delay` $\tau_2$ in chord-transit times; the rate is filtered (`rate_filter_time`, 4 ms) because the 2 ms
+  wake refresh otherwise kicks it.  Gives the lift overshoot and hysteresis of a flapping wing near stall.
+* **Pitch-rate effects** (`aero.pitch_rate_effects`): rotational circulation of a strip pitching about a point off
+  its three-quarter chord and the pitch-rate part of the added mass.
+* With the wake on, v2's two-term unsteady-lift lag (`surfaces[].unsteady`) is not used: the shed wake is the lag.
+
+bird2, 30 s free flight: quasi-steady 7.93 Hz 25.6 W; + wake 7.87 Hz 23.2 W; + dynamic stall 7.81 Hz 23.2 W; full
+(+ pitch-rate terms) 7.17 Hz 19.5 W.
+
+## I.4 Wind, gusts and turbulence
+
+Steady wind (`aero.wind`), a 1-cos gust (`aero.gust`) and Dryden turbulence (`aero.turbulence`, low-altitude
+intensities from the 6 m wind speed, seeded) act on every strip, the body and the wake.  The unit test
+checks the Dryden spectra's variance and correlation length statistically.
+
+## I.5 Drive: mechanisms, springs and battery
+
+* Four-bar per wing (`layout` `dual_crank` / `single_crank`) with an explicit geometry or a designer that solves a
+  target stroke, mid-stroke and down/up time ratio (`designSymmetricFourBar`, branch -1 for a centric crank-rocker:
+  a quick-return four-bar has a second asymmetry, where it dwells).
+* **Plane crank** (`layout` `plane_crank`): crank on a lateral axis, RSSR pushrods to the wing levers (concept B).
+* Pushrod compliance, crank inertia and friction; the drive reports per wing the wing angle, the signed pushrod
+  force, the lever arm and the spring torque (`fly --linkage-log T` writes them every step).
+* **Hinge torsion springs** (`linkage.spring_stiffness`, `spring_rest_angle`): carry the wing's inertial load at
+  the stroke ends; $k \approx I (2\pi f)^2$ halves the pushrod peaks.
+* **Battery** (`drive.battery`): cells, capacity, internal resistance and cut-off; the supply voltage sags with the
+  current and the state of charge, the motor sees it.
+* **Servos**: position servos with stiffness, damping, slew rate and torque limit; light control surfaces switch to
+  an implicit "stable PD" form when $(c\,\Delta t + k\,\Delta t^2)/I > 1$ (otherwise they chatter).
+
+## I.6 What v3 still leaves out
+
+* Flexible wings beyond the membrane camber/twist model (no structural FEM of the spar or the battens).
+* The leading-edge vortex as a separate vortex system (dynamic stall is the Goman-Khrabrov state, not a vortex model).
+* Wing-body interference (the body is drag, a keel and a fin), propeller-like effects of the flapping on the tail
+  beyond the wake rows.
+* The wake rings are rigid: no free-wake roll-up or vortex stretching; core radii are model parameters.
+* Mechanical losses beyond the gear efficiency and viscous friction (bearing and bush friction, backlash).
+
+# Part II - base model (from v2)
 
 Everything below is implemented in plain C++ in `core/` and is used unchanged by the Gazebo
 Classic plugins, the Gazebo Harmonic systems, the unit tests and `ornithopter_cli`.

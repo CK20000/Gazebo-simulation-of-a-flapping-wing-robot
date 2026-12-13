@@ -9,7 +9,7 @@ What the check proves: the wrapper code is valid C++, uses the physics library c
 consistent with these declarations.
 
 What it does not prove: that the declarations match the real headers.  The first real build on a
-ROS / Gazebo machine is the actual test; `docs/ros2_port_notes.md` lists every external API call
+ROS / Gazebo machine is the actual test; `docs/legacy_v2/ros2_port_notes.md` lists every external API call
 so a compile error there can be mapped back quickly.
 
 Nothing in this folder is installed or used by a real build.

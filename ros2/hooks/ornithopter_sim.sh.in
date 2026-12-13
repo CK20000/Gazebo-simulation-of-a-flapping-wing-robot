@@ -1,0 +1,5 @@
+# generated from ros2/hooks/ornithopter_sim.sh.in: lets gz-sim find the ornithopter systems, models and airframes
+ament_prepend_unique_value GZ_SIM_SYSTEM_PLUGIN_PATH "$AMENT_CURRENT_PREFIX/lib"
+ament_prepend_unique_value GZ_SIM_RESOURCE_PATH "$AMENT_CURRENT_PREFIX/share/@PROJECT_NAME@/models"
+ament_prepend_unique_value ORNITHOPTER_AIRFRAME_PATH "$AMENT_CURRENT_PREFIX/share/@PROJECT_NAME@/models"
+ament_prepend_unique_value ORNITHOPTER_AIRFRAME_PATH "$AMENT_CURRENT_PREFIX/share/@PROJECT_NAME@/airframes"

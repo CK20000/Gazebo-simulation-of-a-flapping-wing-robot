@@ -1,0 +1,13 @@
+mean over the last 5.000 s:
+  height_error_m = 0.052
+  pitch_up_deg = 5.424
+  roll_right_deg = -0.014
+  roll_peak_deg = 0.120
+  airspeed_mps = 10.528
+  flap_frequency_hz = 7.435
+  electrical_power_W = 18.156
+  motor_current_rms_A = 2.877
+  pushrod_force_peak_N = 45.654
+  state_of_charge = 1.000
+wingbeats logged: 100
+written: results\linkage\bird3b_iter1\cruise/flight_history.csv, flight_wingbeats.csv, flight_drive_wingbeats.csv

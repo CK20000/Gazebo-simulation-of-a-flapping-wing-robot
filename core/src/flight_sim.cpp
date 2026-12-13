@@ -6,13 +6,73 @@
 
 namespace ornithopter {
 
-FlightSim::FlightSim(const FlightSimConfig& config)
-    : config_(config),
-      aero_(config.aero),
-      flapping_(config.flapping),
-      pitch_(TailAxis::kPitch, config.pitch),
-      roll_(TailAxis::kRoll, config.roll),
-      dynamics_(makeBird2Tree(aero_.model())),
+TreeModel makeTreeModel(const Airframe& airframe) {
+  TreeModel model;
+  for (const AirframeLink& link : airframe.links) {
+    TreeLink tree_link;
+    tree_link.parent = link.parent;
+    tree_link.revolute = link.parent >= 0 && link.joint_type == JointType::kRevolute;
+    tree_link.rest_pose = link.joint_pose;
+    tree_link.axis = link.axis;
+    tree_link.body = link.inertial;
+    tree_link.lower_limit = link.lower_limit;
+    tree_link.upper_limit = link.upper_limit;
+    tree_link.damping = link.damping;
+    model.links.push_back(tree_link);
+  }
+  return model;
+}
+
+namespace {
+
+Airframe withoutLogs(const Airframe& airframe) {
+  Airframe quiet = airframe;
+  quiet.logs = LogSettings{};
+  return quiet;
+}
+
+/// Body link orientation for a flight-frame attitude.
+Quat bodyOrientation(const Airframe& airframe, double pitch_up, double heading) {
+  return Quat::fromRpy(0.0, -pitch_up, heading) * airframe.flight_frame.conjugate();
+}
+
+/// Joint coordinates of the control joints for given mixer commands.
+void holdControls(const Airframe& airframe, double elevator, double roll, double rudder, TreeState& state) {
+  for (const ControlSurfaceSpec& control : airframe.controls) {
+    const int dof = airframe.links[static_cast<std::size_t>(control.link)].dof;
+    if (dof < 0) {
+      continue;
+    }
+    const double deflection =
+        clampValue(control.trim + control.pitch_gain * elevator + control.roll_gain * roll + control.yaw_gain * rudder,
+                   -std::fabs(control.limit), std::fabs(control.limit));
+    state.q[static_cast<std::size_t>(dof)] = control.up_sign * deflection;
+  }
+}
+
+/// True when link `descendant` is `ancestor` or lies below it in the tree.
+bool inSubtree(const Airframe& airframe, int descendant, int ancestor) {
+  int link = descendant;
+  while (link >= 0) {
+    if (link == ancestor) {
+      return true;
+    }
+    link = airframe.links[static_cast<std::size_t>(link)].parent;
+  }
+  return false;
+}
+
+}  // namespace
+
+// ------------------------------------------------------------------------------------------ FlightSim
+
+FlightSim::FlightSim(const Airframe& airframe, const FlightSimConfig& config)
+    : airframe_(airframe),
+      config_(config),
+      aero_(airframe),
+      drive_(airframe),
+      control_(airframe),
+      dynamics_(makeTreeModel(airframe)),
       state_(dynamics_.restState()) {}
 
 void FlightSim::setBodyState(const Vec3& position, const Quat& orientation, const Vec3& velocity) {
@@ -25,106 +85,94 @@ void FlightSim::setBodyState(const Vec3& position, const Quat& orientation, cons
 void FlightSim::start() {
   const Pose pose = aero_.startPose();
   setBodyState(pose.position, pose.orientation, Vec3{});
-  flapping_.reset();
-  pitch_.reset();
-  roll_.reset();
+  drive_.reset();
+  control_.reset();
   start_pending_ = true;
 }
 
 const FlightSample& FlightSim::step(const PilotCommand& command) {
   const double dt = config_.dt;
-  const Bird2Model& model = aero_.model();
+  const std::vector<LinkState> links = dynamics_.linkStates(state_);
 
-  // ---- what a plugin reads from the simulator ----------------------------------------------------------------
   FlightSample sample;
   sample.time = time_;
-  sample.body = dynamics_.baseKinematics(state_);
-  std::array<LinkState, kSurfaceCount> surfaces{};
-  for (std::size_t i = 0; i < kSurfaceCount; ++i) {
-    surfaces[i] = dynamics_.linkKinematics(state_, i);
-    sample.up_angle[i] = model.hinges[i].up_sign * state_.q[i];
-    sample.up_rate[i] = model.hinges[i].up_sign * state_.qd[i];
-  }
+  sample.body = links[0];
 
-  // ---- flapping_controller --------------------------------------------------------------------------------------
-  FlappingInput flapping_input;
-  flapping_input.time = time_;
-  flapping_input.dt = dt;
-  flapping_input.height = sample.body.position.z;
-  flapping_input.vertical_speed = sample.body.linear_velocity.z;
-  flapping_input.left = WingState{sample.up_angle[kLeftWing], sample.up_rate[kLeftWing]};
-  flapping_input.right = WingState{sample.up_angle[kRightWing], sample.up_rate[kRightWing]};
-  flapping_input.frequency_command = command.frequency;
-  flapping_input.height_hold = command.height_hold;
-  flapping_input.height_setpoint = command.height_setpoint;
-  flapping_input.climb_stick = command.climb_stick;
-  sample.flapping = flapping_.update(flapping_input);
+  // ---- drive and height controller -------------------------------------------------------------------------
+  DriveInput drive_input;
+  drive_input.time = time_;
+  drive_input.dt = dt;
+  drive_input.height = sample.body.position.z;
+  drive_input.vertical_speed = sample.body.linear_velocity.z;
+  drive_input.joint_angle = state_.q;
+  drive_input.joint_rate = state_.qd;
+  drive_input.frequency_command = command.frequency;
+  drive_input.height_hold = command.height_hold;
+  drive_input.height_setpoint = command.height_setpoint;
+  drive_input.climb_stick = command.climb_stick;
+  sample.drive = drive_.update(drive_input);
 
-  // ---- pitching_controller and rolling_controller ------------------------------------------------------------------
-  TailAxisInput tail_input;
-  tail_input.time = time_;
-  tail_input.dt = dt;
-  tail_input.body_orientation = sample.body.orientation;
-  tail_input.body_angular_velocity = sample.body.angular_velocity;
-  tail_input.body_linear_velocity = sample.body.linear_velocity;
-  tail_input.left_up_angle = sample.up_angle[kLeftTail];
-  tail_input.left_up_rate = sample.up_rate[kLeftTail];
-  tail_input.right_up_angle = sample.up_angle[kRightTail];
-  tail_input.right_up_rate = sample.up_rate[kRightTail];
-  tail_input.direct = command.tail_direct;
+  // ---- attitude control ---------------------------------------------------------------------------------------
+  ControlInput control_input;
+  control_input.time = time_;
+  control_input.dt = dt;
+  control_input.body_orientation = sample.body.orientation;
+  control_input.body_angular_velocity = sample.body.angular_velocity;
+  control_input.body_linear_velocity = sample.body.linear_velocity;
+  control_input.air_velocity = sample_.aero.air_velocity;  // of the previous step (as a sensor would)
+  control_input.joint_angle = state_.q;
+  control_input.joint_rate = state_.qd;
+  control_input.pitch_stick = command.pitch_stick;
+  control_input.roll_stick = command.roll_stick;
+  control_input.yaw_stick = command.yaw_stick;
+  control_input.use_pitch_setpoint = command.use_pitch_setpoint;
+  control_input.pitch_setpoint = command.pitch_setpoint;
+  control_input.use_roll_setpoint = command.use_roll_setpoint;
+  control_input.roll_setpoint = command.roll_setpoint;
+  control_input.direct = command.direct;
+  control_input.elevator = command.elevator;
+  control_input.roll = command.roll;
+  control_input.rudder = command.rudder;
+  sample.control = control_.update(control_input);
 
-  TailAxisInput pitch_input = tail_input;
-  pitch_input.stick = command.pitch_stick;
-  pitch_input.use_setpoint = command.use_pitch_setpoint;
-  pitch_input.setpoint = command.pitch_setpoint;
-  pitch_input.direct_deflection = command.elevator;
-  sample.pitch = pitch_.update(pitch_input);
-
-  TailAxisInput roll_input = tail_input;
-  roll_input.stick = command.roll_stick;
-  roll_input.use_setpoint = command.use_roll_setpoint;
-  roll_input.setpoint = command.roll_setpoint;
-  roll_input.direct_deflection = command.differential;
-  sample.roll = roll_.update(roll_input);
-
-  // ---- lift_drag_plugin ------------------------------------------------------------------------------------------------
+  // ---- aerodynamics -------------------------------------------------------------------------------------------
   AeroInput aero_input;
   aero_input.time = time_;
   aero_input.dt = dt;
-  aero_input.body = sample.body;
-  aero_input.surfaces = surfaces;
+  aero_input.links = links;
   aero_input.start_requested = start_pending_;
   aero_input.head_stick = command.head_stick;
   aero_input.roll_stick = command.roll_stick;
   start_pending_ = false;
   sample.aero = aero_.update(aero_input);
 
-  // ---- what the plugins apply to the simulator ----------------------------------------------------------------------------
-  TreeLoads loads(kSurfaceCount);
-  loads.base = sample.aero.body;
-  for (std::size_t i = 0; i < kSurfaceCount; ++i) {
-    loads.links[i] = sample.aero.surfaces[i];
+  // ---- what a Gazebo system applies ---------------------------------------------------------------------------
+  TreeLoads loads(links.size(), dynamics_.dofCount());
+  for (std::size_t k = 0; k < links.size() && k < sample.aero.links.size(); ++k) {
+    loads.links[k] = sample.aero.links[k];
   }
   if (sample.aero.launch_active) {
-    // mass * acceleration at every centre of mass, expressed as force at the link origin + torque.
-    const Vec3 base_force = sample.aero.launch_acceleration * model.body.mass;
-    loads.base.force += base_force;
-    loads.base.torque += cross(sample.body.orientation.rotate(model.body.com), base_force);
-    for (std::size_t i = 0; i < kSurfaceCount; ++i) {
-      const Vec3 force = sample.aero.launch_acceleration * model.surface_bodies[i].mass;
-      loads.links[i].force += force;
-      loads.links[i].torque += cross(surfaces[i].orientation.rotate(model.surface_bodies[i].com), force);
+    for (std::size_t k = 0; k < links.size(); ++k) {
+      const RigidBodyProperties& body = airframe_.links[k].inertial;
+      const Vec3 force = sample.aero.launch_acceleration * body.mass;
+      loads.links[k].force += force;
+      loads.links[k].torque += cross(links[k].orientation.rotate(body.com), force);
     }
   }
-  loads.joint_torque[kLeftWing] = model.hinges[kLeftWing].up_sign * sample.flapping.left_up_torque;
-  loads.joint_torque[kRightWing] = model.hinges[kRightWing].up_sign * sample.flapping.right_up_torque;
-  loads.joint_torque[kLeftTail] =
-      model.hinges[kLeftTail].up_sign * (sample.pitch.left_up_torque + sample.roll.left_up_torque);
-  loads.joint_torque[kRightTail] =
-      model.hinges[kRightTail].up_sign * (sample.pitch.right_up_torque + sample.roll.right_up_torque);
-
-  if (sample.flapping.wingbeat_completed) {
-    wingbeats_.push_back(aero_.recordDriveWingbeat(sample.flapping.wingbeat));
+  const std::vector<double> springs = passiveJointTorques(airframe_, state_.q);
+  for (std::size_t dof = 0; dof < springs.size(); ++dof) {
+    loads.joint_torque[dof] += springs[dof];
+  }
+  for (std::size_t i = 0; i < airframe_.drive.joints.size() && i < sample.drive.joint_torque.size(); ++i) {
+    const int dof = airframe_.links[static_cast<std::size_t>(airframe_.drive.joints[i].link)].dof;
+    loads.joint_torque[static_cast<std::size_t>(dof)] += sample.drive.joint_torque[i];
+  }
+  for (std::size_t k = 0; k < airframe_.controls.size() && k < sample.control.joint_torque.size(); ++k) {
+    const int dof = airframe_.links[static_cast<std::size_t>(airframe_.controls[k].link)].dof;
+    loads.joint_torque[static_cast<std::size_t>(dof)] += sample.control.joint_torque[k];
+  }
+  if (sample.drive.wingbeat_completed) {
+    wingbeats_.push_back(aero_.recordDriveWingbeat(sample.drive.wingbeat));
   }
 
   dynamics_.step(state_, loads, dt, config_.fixed_base);
@@ -143,55 +191,66 @@ const FlightSample& FlightSim::run(const PilotCommand& command, double duration)
 
 // ------------------------------------------------------------------------------------------ analysis
 
-FlapAverages averagePrescribedFlapping(const AeroConfig& config, const PrescribedCondition& condition) {
-  AeroConfig aero_config = config;
-  aero_config.wingbeat_csv.clear();  // analysis runs never write files
-  AeroLogic aero(aero_config);
-  const Bird2Model& model = aero.model();
-  const TreeDynamics dynamics(makeBird2Tree(model));
+FlapAverages averagePrescribedFlapping(const Airframe& airframe_in, const PrescribedCondition& condition) {
+  const Airframe airframe = withoutLogs(airframe_in);
+  AeroLogic aero(airframe);
+  const TreeDynamics dynamics(makeTreeModel(airframe));
+  const bool have_drive = airframe.drive.present && !airframe.drive.joints.empty();
+  const FlapMechanism mechanism = makeFlapMechanism(airframe.drive.params);
 
   TreeState state = dynamics.restState();
   state.position = Vec3{0.0, 0.0, 10.0};
-  state.orientation = Quat::fromRpy(0.0, -condition.pitch_up, 0.0);
+  state.orientation = bodyOrientation(airframe, condition.pitch_up, 0.0);
   const double horizontal_speed = condition.speed * std::cos(condition.flight_path_angle);
   state.linear_velocity = Vec3{horizontal_speed * std::cos(condition.sideslip),
                                horizontal_speed * std::sin(condition.sideslip),
                                condition.speed * std::sin(condition.flight_path_angle)};
-  state.q[kLeftTail] = model.hinges[kLeftTail].up_sign * condition.elevator;
-  state.q[kRightTail] = model.hinges[kRightTail].up_sign * condition.elevator;
+  holdControls(airframe, condition.elevator, condition.roll, condition.rudder, state);
 
-  const bool flapping = condition.frequency > 0.0;
+  const bool flapping = condition.frequency > 0.0 && have_drive;
   const double period = flapping ? 1.0 / condition.frequency : 0.5;
   const int steps_per_cycle = std::max(condition.steps_per_cycle, 20);
   const double dt = period / steps_per_cycle;
   const double omega = flapping ? kTwoPi * condition.frequency : 0.0;
   const long settle_steps = static_cast<long>(std::max(condition.settle_cycles, 0)) * steps_per_cycle;
   const long average_steps = static_cast<long>(std::max(condition.average_cycles, 1)) * steps_per_cycle;
+  // Start the mechanism at mid stroke, like the sinusoid.
+  const double crank_start = condition.use_mechanism ? mechanism.crankAngleNear(mechanism.linkage().midStroke()) : 0.0;
 
   FlapAverages result;
   result.lift_min = 1e300;
   result.lift_max = -1e300;
+  std::vector<double> up_rate(airframe.drive.joints.size(), 0.0);
   for (long k = 0; k < settle_steps + average_steps; ++k) {
     const double time = static_cast<double>(k) * dt;
-    const double flap = flapping ? condition.amplitude * std::sin(omega * time) : 0.0;
-    const double flap_rate = flapping ? condition.amplitude * omega * std::cos(omega * time) : 0.0;
-    for (std::size_t wing : {static_cast<std::size_t>(kLeftWing), static_cast<std::size_t>(kRightWing)}) {
-      state.q[wing] = model.hinges[wing].up_sign * flap;
-      state.qd[wing] = model.hinges[wing].up_sign * flap_rate;
+    for (std::size_t i = 0; i < airframe.drive.joints.size(); ++i) {
+      const DrivenJointSpec& joint = airframe.drive.joints[i];
+      double angle = condition.glide_wing_angle;
+      double rate = 0.0;
+      if (flapping) {
+        if (condition.use_mechanism) {
+          const double psi = crank_start + omega * time;
+          angle = joint.gain * mechanism.wingAngle(joint.side, psi);
+          rate = joint.gain * mechanism.ratio(joint.side, psi) * omega;
+        } else {
+          angle = condition.mid_stroke + condition.amplitude * std::sin(omega * time);
+          rate = condition.amplitude * omega * std::cos(omega * time);
+        }
+      }
+      const std::size_t dof = static_cast<std::size_t>(airframe.links[static_cast<std::size_t>(joint.link)].dof);
+      state.q[dof] = joint.up_sign * angle;
+      state.qd[dof] = joint.up_sign * rate;
+      up_rate[i] = rate;
     }
 
     AeroInput input;
     input.time = time;
     input.dt = dt;
-    input.body = dynamics.baseKinematics(state);
-    for (std::size_t i = 0; i < kSurfaceCount; ++i) {
-      input.surfaces[i] = dynamics.linkKinematics(state, i);
-    }
+    input.links = dynamics.linkStates(state);
     const AeroOutput output = aero.update(input);
     if (k < settle_steps) {
       continue;
     }
-
     result.lift += output.forces.lift;
     result.thrust += output.forces.thrust;
     result.wing_lift += output.forces.wing_lift;
@@ -199,15 +258,24 @@ FlapAverages averagePrescribedFlapping(const AeroConfig& config, const Prescribe
     result.pitch_moment_nose_up += -output.total_moment_body.y;
     result.roll_moment_right += output.total_moment_body.x;
     result.yaw_moment_left += output.total_moment_body.z;
-    result.side_force_left += input.body.orientation.inverseRotate(output.total_force).y;
+    const Quat flight = input.links[0].orientation * airframe.flight_frame;
+    result.side_force_left += flight.inverseRotate(output.total_force).y;
     result.lift_min = std::min(result.lift_min, output.forces.lift);
     result.lift_max = std::max(result.lift_max, output.forces.lift);
-    for (std::size_t wing : {static_cast<std::size_t>(kLeftWing), static_cast<std::size_t>(kRightWing)}) {
-      // The hinge axis passes through the wing link origin, so the hinge moment is the axis
-      // component of the torque about that origin.
-      const Vec3 up_axis = input.surfaces[wing].orientation.rotate(model.hinges[wing].upAxis());
-      const double hinge_moment = dot(output.surfaces[wing].torque, up_axis);
-      result.aero_power += -hinge_moment * flap_rate;
+    for (std::size_t i = 0; i < airframe.drive.joints.size(); ++i) {
+      const DrivenJointSpec& joint = airframe.drive.joints[i];
+      const LinkState& hinge_link = input.links[static_cast<std::size_t>(joint.link)];
+      const Vec3 up_axis =
+          hinge_link.orientation.rotate(airframe.links[static_cast<std::size_t>(joint.link)].axis * joint.up_sign);
+      // Aerodynamic moment of the whole subtree about the hinge.
+      Vec3 moment{};
+      for (std::size_t m = 0; m < input.links.size(); ++m) {
+        if (inSubtree(airframe, static_cast<int>(m), joint.link)) {
+          moment += output.links[m].torque + cross(input.links[m].position - hinge_link.position, output.links[m].force);
+        }
+      }
+      const double hinge_moment = dot(moment, up_axis);
+      result.aero_power += -hinge_moment * up_rate[i];
       result.hinge_moment_peak = std::max(result.hinge_moment_peak, std::fabs(hinge_moment));
     }
   }
@@ -224,14 +292,12 @@ FlapAverages averagePrescribedFlapping(const AeroConfig& config, const Prescribe
   return result;
 }
 
-double selfPropelledSpeed(const AeroConfig& config, PrescribedCondition condition, double speed_min,
+double selfPropelledSpeed(const Airframe& airframe, PrescribedCondition condition, double speed_min,
                           double speed_max) {
   const auto net_thrust = [&](double speed) {
     condition.speed = speed;
-    return averagePrescribedFlapping(config, condition).thrust;
+    return averagePrescribedFlapping(airframe, condition).thrust;
   };
-
-  // Coarse scan for the highest speed at which thrust turns into net drag, then bisection.
   const int intervals = 24;
   double low = -1.0;
   double high = -1.0;
@@ -261,12 +327,14 @@ double selfPropelledSpeed(const AeroConfig& config, PrescribedCondition conditio
   return 0.5 * (low + high);
 }
 
-LevelTrim levelFlightTrim(const AeroConfig& config, double speed, const LevelTrimOptions& options) {
-  const double weight = makeBird2Model(config.aero).totalMass() * kGravity;
+LevelTrim levelFlightTrim(const Airframe& airframe, double speed, const LevelTrimOptions& options) {
+  const double weight = airframe.totalMass() * kGravity;
 
   PrescribedCondition condition;
   condition.speed = speed;
+  condition.use_mechanism = options.use_mechanism;
   condition.amplitude = options.amplitude;
+  condition.mid_stroke = options.mid_stroke;
   condition.steps_per_cycle = options.steps_per_cycle;
   condition.settle_cycles = options.settle_cycles;
   condition.average_cycles = options.average_cycles;
@@ -274,14 +342,13 @@ LevelTrim levelFlightTrim(const AeroConfig& config, double speed, const LevelTri
   LevelTrim result;
   result.speed = speed;
 
-  // Unknowns: pitch, frequency, elevator.  Residuals: lift - weight, net thrust, pitching moment.
   std::array<double, 3> x = {clampValue(options.pitch_guess, options.pitch_min, options.pitch_max),
                              clampValue(options.frequency_guess, options.frequency_min, options.frequency_max),
                              clampValue(options.elevator_guess, -options.elevator_limit, options.elevator_limit)};
   const std::array<double, 3> lower = {options.pitch_min, options.frequency_min, -options.elevator_limit};
   const std::array<double, 3> upper = {options.pitch_max, options.frequency_max, options.elevator_limit};
-  const std::array<double, 3> probe = {degToRad(0.5), 0.1, degToRad(1.0)};      // finite-difference steps
-  const std::array<double, 3> max_step = {degToRad(3.0), 1.0, degToRad(6.0)};   // per iteration
+  const std::array<double, 3> probe = {degToRad(0.5), 0.1, degToRad(1.0)};
+  const std::array<double, 3> max_step = {degToRad(3.0), 1.0, degToRad(6.0)};
   const double force_tolerance = 0.003 * weight;
   const double moment_tolerance = 0.003 * weight * 0.05;
 
@@ -290,11 +357,10 @@ LevelTrim levelFlightTrim(const AeroConfig& config, double speed, const LevelTri
     condition.pitch_up = point[0];
     condition.frequency = point[1];
     condition.elevator = point[2];
-    averages = averagePrescribedFlapping(config, condition);
+    averages = averagePrescribedFlapping(airframe, condition);
     ++result.evaluations;
     return std::array<double, 3>{averages.lift - weight, averages.thrust, averages.pitch_moment_nose_up};
   };
-
   const auto residual_norm = [&](const std::array<double, 3>& values) {
     const double lift = values[0] / weight;
     const double thrust = values[1] / weight;
@@ -309,7 +375,6 @@ LevelTrim levelFlightTrim(const AeroConfig& config, double speed, const LevelTri
       result.found = true;
       break;
     }
-    // Jacobian by one-sided differences (stepping inwards at an upper bound).
     std::array<std::array<double, 4>, 3> system{};
     for (std::size_t column = 0; column < 3; ++column) {
       std::array<double, 3> shifted = x;
@@ -323,7 +388,6 @@ LevelTrim levelFlightTrim(const AeroConfig& config, double speed, const LevelTri
     for (std::size_t row = 0; row < 3; ++row) {
       system[row][3] = -r[row];
     }
-    // Gauss elimination with partial pivoting.
     bool singular = false;
     for (std::size_t pivot = 0; pivot < 3; ++pivot) {
       std::size_t best = pivot;
@@ -356,15 +420,12 @@ LevelTrim levelFlightTrim(const AeroConfig& config, double speed, const LevelTri
       }
       step[i] = sum / system[i][i];
     }
-    // One common factor keeps the direction of the Newton step when a limit is reached.
     double factor = 1.0;
     for (std::size_t i = 0; i < 3; ++i) {
       if (std::fabs(step[i]) > max_step[i]) {
         factor = std::min(factor, max_step[i] / std::fabs(step[i]));
       }
     }
-    // Backtracking: a step is taken only as far as it brings the three residuals down together
-    // (near the stall the forces are not linear in the unknowns and a full step can overshoot).
     const double norm_before = residual_norm(r);
     std::array<double, 3> candidate = x;
     std::array<double, 3> candidate_r = r;
@@ -386,7 +447,6 @@ LevelTrim levelFlightTrim(const AeroConfig& config, double speed, const LevelTri
     result.found = std::fabs(r[0]) < force_tolerance && std::fabs(r[1]) < force_tolerance &&
                    std::fabs(r[2]) < moment_tolerance;
   }
-
   result.pitch_up = x[0];
   result.frequency = x[1];
   result.elevator = x[2];
@@ -400,56 +460,38 @@ LevelTrim levelFlightTrim(const AeroConfig& config, double speed, const LevelTri
   return result;
 }
 
-StaticStability staticStability(const AeroConfig& config, double speed, double pitch_up) {
-  const double delta = degToRad(1.0);
-  PrescribedCondition condition;
-  condition.frequency = 0.0;
-  condition.speed = speed;
-  condition.settle_cycles = 2;
-  condition.average_cycles = 1;
-  condition.steps_per_cycle = 200;
-
-  condition.pitch_up = pitch_up + delta;
-  const FlapAverages high = averagePrescribedFlapping(config, condition);
-  condition.pitch_up = pitch_up - delta;
-  const FlapAverages low = averagePrescribedFlapping(config, condition);
-
-  const Bird2Model model = makeBird2Model(config.aero);
-  StaticStability result;
-  result.lift_slope = (high.lift - low.lift) / (2.0 * delta);
-  result.moment_slope_nose_up = (high.pitch_moment_nose_up - low.pitch_moment_nose_up) / (2.0 * delta);
-  result.centre_of_mass_x = model.centreOfMass().x;
-  // A lift increment acting (x_np - x_cm) ahead of the centre of mass gives a nose-up moment.
-  const double offset = std::fabs(result.lift_slope) > 1e-9 ? result.moment_slope_nose_up / result.lift_slope : 0.0;
-  result.neutral_point_x = result.centre_of_mass_x + offset;
-  const double chord = model.meanAerodynamicChord();
-  result.static_margin = chord > 0.0 ? (result.centre_of_mass_x - result.neutral_point_x) / chord : 0.0;
-  return result;
-}
-
 namespace {
 
-// Aerodynamic loads in a steady glide with sideslip (wings and tail at rest), after the lags settled.
-AeroOutput settledGlide(const AeroConfig& config, double speed, double pitch_up, double sideslip, double head_stick) {
-  AeroConfig quiet = config;
-  quiet.wingbeat_csv.clear();
-  AeroLogic aero(quiet);
-  const TreeDynamics dynamics(makeBird2Tree(aero.model()));
+double meanAerodynamicChord(const Airframe& airframe) {
+  double numerator = 0.0;
+  double denominator = 0.0;
+  for (const AirframeSurface& surface : airframe.surfaces) {
+    if (surface.role != SurfaceRole::kWing) {
+      continue;
+    }
+    for (const StripGeometry& strip : surface.model.geometry.strips) {
+      numerator += strip.chord * strip.chord * strip.width;
+      denominator += strip.chord * strip.width;
+    }
+  }
+  return denominator > 0.0 ? numerator / denominator : 0.0;
+}
+
+AeroOutput settledGlide(const Airframe& airframe_in, double speed, double pitch_up, double sideslip, double head_stick) {
+  const Airframe airframe = withoutLogs(airframe_in);
+  AeroLogic aero(airframe);
+  const TreeDynamics dynamics(makeTreeModel(airframe));
   TreeState state = dynamics.restState();
   state.position = Vec3{0.0, 0.0, 10.0};
-  state.orientation = Quat::fromRpy(0.0, -pitch_up, 0.0);
+  state.orientation = bodyOrientation(airframe, pitch_up, 0.0);
   state.linear_velocity = Vec3{speed * std::cos(sideslip), speed * std::sin(sideslip), 0.0};
-
   AeroOutput output;
   const double dt = 0.002;
   for (int k = 0; k < 400; ++k) {
     AeroInput input;
     input.time = k * dt;
     input.dt = dt;
-    input.body = dynamics.baseKinematics(state);
-    for (std::size_t i = 0; i < kSurfaceCount; ++i) {
-      input.surfaces[i] = dynamics.linkKinematics(state, i);
-    }
+    input.links = dynamics.linkStates(state);
     input.head_stick = head_stick;
     output = aero.update(input);
   }
@@ -458,41 +500,60 @@ AeroOutput settledGlide(const AeroConfig& config, double speed, double pitch_up,
 
 }  // namespace
 
-LateralStability lateralStability(const AeroConfig& config, double speed, double pitch_up) {
-  const double delta = degToRad(2.0);
-  const Quat orientation = Quat::fromRpy(0.0, -pitch_up, 0.0);
-  const AeroOutput left = settledGlide(config, speed, pitch_up, delta, 0.0);
-  const AeroOutput right = settledGlide(config, speed, pitch_up, -delta, 0.0);
+StaticStability staticStability(const Airframe& airframe, double speed, double pitch_up) {
+  const double delta = degToRad(1.0);
+  PrescribedCondition condition;
+  condition.frequency = 0.0;
+  condition.speed = speed;
+  condition.settle_cycles = 2;
+  condition.average_cycles = 1;
+  condition.steps_per_cycle = 200;
+  condition.pitch_up = pitch_up + delta;
+  const FlapAverages high = averagePrescribedFlapping(airframe, condition);
+  condition.pitch_up = pitch_up - delta;
+  const FlapAverages low = averagePrescribedFlapping(airframe, condition);
 
-  LateralStability result;
-  const Vec3 force_left = orientation.inverseRotate(left.total_force);
-  const Vec3 force_right = orientation.inverseRotate(right.total_force);
-  result.side_force_slope = (force_left.y - force_right.y) / (2.0 * delta);
-  result.yaw_moment_slope = (left.total_moment_body.z - right.total_moment_body.z) / (2.0 * delta);
-  result.roll_moment_slope = (left.total_moment_body.x - right.total_moment_body.x) / (2.0 * delta);
-
-  // Head: the same glide without sideslip, head turned 0.2 rad to the left (stick -1) and centred.
-  AeroConfig steerable = config;
-  steerable.aero.keel.head_max_deflection = 0.2;
-  const AeroOutput turned = settledGlide(steerable, speed, pitch_up, 0.0, -1.0);
-  const AeroOutput centred = settledGlide(steerable, speed, pitch_up, 0.0, 0.0);
-  result.yaw_moment_per_head = (turned.total_moment_body.z - centred.total_moment_body.z) / 0.2;
-
-  const Bird2Model model = makeBird2Model(config.aero);
-  result.side_area = model.keel.sideArea();
-  result.head_area = model.keel.headArea();
-  result.side_area_centre_x = model.keel.sideAreaCentreX();
-  result.centre_of_mass_x = model.centreOfMass().x;
+  StaticStability result;
+  result.lift_slope = (high.lift - low.lift) / (2.0 * delta);
+  result.moment_slope_nose_up = (high.pitch_moment_nose_up - low.pitch_moment_nose_up) / (2.0 * delta);
+  result.centre_of_mass_x = airframe.flight_frame.inverseRotate(airframe.centreOfMass()).x;
+  const double offset = std::fabs(result.lift_slope) > 1e-9 ? result.moment_slope_nose_up / result.lift_slope : 0.0;
+  result.neutral_point_x = result.centre_of_mass_x + offset;
+  const double chord = meanAerodynamicChord(airframe);
+  result.static_margin = chord > 0.0 ? (result.centre_of_mass_x - result.neutral_point_x) / chord : 0.0;
   return result;
 }
 
-LateralStability lateralStabilityFlapping(const AeroConfig& config, PrescribedCondition condition) {
+LateralStability lateralStability(const Airframe& airframe, double speed, double pitch_up) {
+  const double delta = degToRad(2.0);
+  const Quat flight = Quat::fromRpy(0.0, -pitch_up, 0.0);
+  const AeroOutput left = settledGlide(airframe, speed, pitch_up, delta, 0.0);
+  const AeroOutput right = settledGlide(airframe, speed, pitch_up, -delta, 0.0);
+  LateralStability result;
+  const Vec3 force_left = flight.inverseRotate(left.total_force);
+  const Vec3 force_right = flight.inverseRotate(right.total_force);
+  result.side_force_slope = (force_left.y - force_right.y) / (2.0 * delta);
+  result.yaw_moment_slope = (left.total_moment_body.z - right.total_moment_body.z) / (2.0 * delta);
+  result.roll_moment_slope = (left.total_moment_body.x - right.total_moment_body.x) / (2.0 * delta);
+  if (!airframe.body.keel.stations.empty()) {
+    Airframe steerable = airframe;
+    steerable.body.keel.head_max_deflection = 0.2;
+    const AeroOutput turned = settledGlide(steerable, speed, pitch_up, 0.0, -1.0);
+    const AeroOutput centred = settledGlide(steerable, speed, pitch_up, 0.0, 0.0);
+    result.yaw_moment_per_head = (turned.total_moment_body.z - centred.total_moment_body.z) / 0.2;
+  }
+  result.side_area = airframe.body.keel.sideArea();
+  result.side_area_centre_x = airframe.body.keel.sideAreaCentreX();
+  result.centre_of_mass_x = airframe.flight_frame.inverseRotate(airframe.centreOfMass()).x;
+  return result;
+}
+
+LateralStability lateralStabilityFlapping(const Airframe& airframe, PrescribedCondition condition) {
   const double delta = degToRad(2.0);
   condition.sideslip = delta;
-  const FlapAverages left = averagePrescribedFlapping(config, condition);
+  const FlapAverages left = averagePrescribedFlapping(airframe, condition);
   condition.sideslip = -delta;
-  const FlapAverages right = averagePrescribedFlapping(config, condition);
-
+  const FlapAverages right = averagePrescribedFlapping(airframe, condition);
   LateralStability result;
   result.side_force_slope = (left.side_force_left - right.side_force_left) / (2.0 * delta);
   result.yaw_moment_slope = (left.yaw_moment_left - right.yaw_moment_left) / (2.0 * delta);

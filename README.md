@@ -1,148 +1,135 @@
-# bird2 — flapping-wing robot simulation (v2)
+# Flapping-wing robot simulator v3 · bird2, bird3 and your own ornithopters
 
-A physics-based simulation of a 0.41 kg ornithopter: blade-element flapping aerodynamics, wings
-driven by a DC motor through a crank-rocker, a real tail with pitch / roll / height control, and a
-flight-lab control panel. Runs in **ROS 2 Jazzy + Gazebo Harmonic**, in **ROS 1 Noetic + Gazebo
-Classic**, and **stand-alone** (no ROS, no Gazebo) on Windows or Linux.
+A physics-based simulator for flapping-wing robots. Run the C++ simulator on its own, or fly the same airframe in
+ROS 2 Jazzy and Gazebo Harmonic with a Qt flight-lab panel. An importer reads your own SDF or URDF model, finds the
+wings, tail, fin and control surfaces, lets you review and correct what it found, and writes an airframe file and a
+Gazebo model that fly.
 
-![bird2 flying in Gazebo Harmonic, chase camera](docs/images/gazebo_flight.png)
+The physics include blade-element wings, an unsteady vortex wake, dynamic stall, gusts and turbulence, a battery,
+and a motor-driven linkage with hinge springs.
 
-> v1 (the original ROS 1 / Gazebo Classic version) is kept as the
-> [v1 release](https://github.com/CK20000/Gazebo-simulation-of-a-flapping-wing-robot/releases/tag/v1).
+![Flight lab panel, bird3 in level flight](results/qt_panel/flight_lab.png)
 
----
+> **Simulation only.** Aerodynamic, motor and battery values are estimates. Nothing here has been checked against
+> a real flight or a wind tunnel.
 
-## What v2 changes
+**The bird3 airframe** (FreeCAD models, build guide, flight-controller PCB and firmware) is in its own repository:
+**[bird3-ornithopter-design](https://github.com/CK20000/bird3-ornithopter-design)**. This repository holds the
+simulator and the airframe files that describe bird3 to it.
 
-| | v1 | v2 |
-|---|---|---|
-| Lift | lookup table on whole-number flap frequency + a fixed 1 Hz ripple, applied to the body | blade-element strips on both wings and both tail halves, from flap angle and rate, with added mass; forces on the wing links |
-| Wings | moved by `SetPosition`, 2 mg each | driven by motor torque through a crank-rocker with compliant pushrods; CAD mass (19.6 g each) |
-| Tail | body torque on the wrong axis, velocity "teleports" | real control surfaces with their own aerodynamics; pitch (with airspeed hold), roll and height controllers |
-| Code | physics inside the Gazebo plugins | plain C++17 library `core/` with 115 unit tests; plugins are thin wrappers |
-| Platforms | ROS 1 Noetic + Gazebo Classic | + ROS 2 Jazzy + Gazebo Harmonic, + stand-alone |
-| Panel | sliders and one plot | flight deck, telemetry health, plots, and a **Lab** tab that sweeps flap frequency |
+## What is new in v3
 
-Optional research models (off by default): compliant **membrane wing** (camber and twist follow
-the load), **unsteady lift** lag, a **steerable head**, and a **vertical fin**.
+- **Bring your own ornithopter:** the importer classifies every moving part (wing, tail, fin, canard, control,
+  mechanism), shows it on a review page, takes your corrections and writes `airframe.json` plus a Gazebo model.
+- **Unsteady aerodynamics:** vortex-ring wake with an implicit lifting-line solve (wing–wing and wing–tail
+  interference, ground effect), Wagner lift lag, dynamic stall, pitch-rate terms, wind, gusts and turbulence.
+- **Drive:** motor, gearbox and plane crank-rocker with hinge torsion springs, servo models with torque limits,
+  and a battery model.
+- **One generic Gazebo system** flies any `airframe.json`, replacing v2's four bird-specific plugins.
+- **Flight lab panel** ported from v2 to the v3 topics: works with every model, including imported ones.
+- **Launch fixed:** the start transient that threw the bird up on release is gone (launch peak 3.08 m → 2.38 m).
 
-## The control panel
+## Same-speed comparison
 
-![Control panel](docs/images/control_panel.png)
+Stand-alone simulator, full physics, 9.5 m/s target, last 10 s of 30 s level flight. Drive power is simulated
+electrical power to the flapping motor, not including avionics. Full table: [results/v3_comparison/summary.md](results/v3_comparison/summary.md).
 
-Four tabs: **Main** (throttle, stick pad, artificial horizon, the bird seen from behind with its
-wings moving, gauges), **More** (every number and the health of every topic), **View** (stacked
-time plots, CSV/PNG/PDF export) and **Lab** (lift, thrust and motor torque per wingbeat against
-flap frequency, with an automatic sweep). **REC** logs every signal to CSV.
+| Configuration | Mass (g) | Flap (Hz) | Drive (W) | Motor current RMS (A) | Peak pushrod load (N) | Glide sink (m/s) |
+|---|---:|---:|---:|---:|---:|---:|
+| bird2, retrimmed | 408 | 6.74 | 18.77 | 4.25 | 88 | 1.56 |
+| v3 mechanism in bird2 (equal mass) | 408 | 6.74 | 18.15 | 3.88 | 45 | 1.23 |
+| **bird3** | **421** | **5.90** | **14.93** | **3.60** | **45** | **0.97** |
+| bird3b (alternative gearbox) | 412 | 5.89 | 14.55 | 3.05 | 41 | 0.97 |
 
-| More: every number and topic health | View: live time plots |
-|---|---|
-| ![More tab](docs/images/control_panel_more.png) | ![View tab](docs/images/control_panel_view.png) |
+bird3 uses **20.5 % less simulated drive power** than bird2 at the same speed.
 
-**Lab** — lift, thrust and motor torque per wingbeat against flap frequency, with the lift table
-of the original plugin for comparison:
+![Level flight comparison](results/v3_comparison/comparison.png)
 
-![Lab tab](docs/images/control_panel_lab.png)
+## Quick start (no ROS)
 
-Keys: **W / S** climb / descend, **A / D** turn, **Up / Down** flap frequency by hand.
-
-## Results
-
-All numbers are model predictions; nothing here is validated against the real airframe yet.
-
-**Level flight** — 10.5 m/s, 5.5° nose up, about **7.9 Hz** and **26 W**, height held within
-0.1 m. The same flight in Gazebo Harmonic gave 7.93 Hz, 10.51 m/s, 25.7 W and 3.97 N of
-cycle-averaged lift against 4.00 N of weight.
-
-![Level flight: height, attitude, airspeed, flapping, tail](results/flights/level/flight_history.png)
-
-**The old lift table could not be right.** It made lift depend on flap frequency alone, reaching
-2.6× the weight at 8 Hz. On a wing moving forward, lift comes from speed and attitude, and
-flapping mainly makes thrust.
-
-![Old lift table against the new model](results/lift_table_comparison.png)
-
-**Drive** — lift, thrust, motor torque and power against flap frequency (body held at cruise):
-
-![Frequency sweep](results/frequency_sweep.png)
-
-What the model says about the airframe:
-
-- It needs about 8 Hz in level flight, so the default drive is a **3S** pack with a 10 Hz ceiling.
-- The fuselage mass must sit **47 mm further forward** than in the v1 model, or the bird is
-  unstable in pitch.
-- With **no vertical fin** it spirals in when the motor stops; a **40 cm² fin** gives a steady
-  glide (glide ratio 4.3).
-- Level flight exists between **9.5 and 14 m/s**.
-
-## Quick start
-
-### ROS 2 Jazzy + Gazebo Harmonic (Ubuntu 24.04, also under WSL 2)
+CMake ≥ 3.13 and a C++17 compiler (on Windows: MSYS2 UCRT64 g++ or MSVC).
 
 ```bash
-sudo apt install ros-jazzy-ros-gz qtbase5-dev libqcustomplot-dev
-mkdir -p ~/bird2_ws/src && cd ~/bird2_ws/src
-git clone https://github.com/CK20000/Gazebo-simulation-of-a-flapping-wing-robot.git bird2
-cd ~/bird2_ws && source /opt/ros/jazzy/setup.bash
-colcon build --packages-select bird2 --cmake-args -DCMAKE_BUILD_TYPE=Release
+cmake -S core -B build/core -DCMAKE_BUILD_TYPE=Release
+cmake --build build/core -j 4
+build/core/ornithopter_tests                     # 93 tests
+build/core/ornithopter_cli info --airframe airframes/bird3/airframe.json
+build/core/ornithopter_cli fly  --airframe airframes/bird3/airframe.json --duration 30 --out-dir build/run/flight
+python tools/plot_results.py --results build/run # build/run/flight/flight_history.png
+```
+
+The Python tools need Python 3.9+ with `numpy`, `scipy` and `matplotlib`.
+
+## Quick start (ROS 2 Jazzy + Gazebo Harmonic)
+
+Ubuntu 24.04 (native or WSL 2), with this repository in `~/ws/src/ornithopter_sim`:
+
+```bash
+sudo apt install ros-jazzy-ros-gz ros-jazzy-gz-sim-vendor ros-jazzy-gz-plugin-vendor qtbase5-dev libqcustomplot-dev
+cd ~/ws
+source /opt/ros/jazzy/setup.bash
+colcon build --packages-select ornithopter_sim --cmake-args -DCMAKE_BUILD_TYPE=Release
 source install/setup.bash
-ros2 launch bird2 bird2.launch.py gui:=true
+ros2 launch ornithopter_sim ornithopter.launch.py model:=bird3 panel:=true
 ```
 
-Press **Start** in the panel. The bird launches, holds its height, and the Gazebo camera follows
-it over a marked flight field.
-
-### ROS 1 Noetic + Gazebo Classic
+Click **Launch** in the panel. Keys (with the panel focused): **W/S** climb/descend or pitch, **A/D** bank,
+**Q/E** yaw, **↑/↓** manual flapping frequency, **H** help.
 
 ```bash
-sudo apt install ros-noetic-gazebo-ros qtbase5-dev libqcustomplot-dev
-cd ~/catkin_ws/src && git clone https://github.com/CK20000/Gazebo-simulation-of-a-flapping-wing-robot.git bird2
-cd ~/catkin_ws && catkin_make && source devel/setup.bash
-roslaunch bird2 simple.launch
-rosrun bird2 flight_simulator_gui
+ros2 launch ornithopter_sim ornithopter.launch.py model:=bird3b                # alternative gearbox
+ros2 launch ornithopter_sim ornithopter.launch.py model:=bird2 world:=simple   # the v2 bird
+ros2 launch ornithopter_sim ornithopter.launch.py gui:=false panel:=true       # panel only, no 3D view
 ```
 
-### Stand-alone (no ROS, no Gazebo — Windows or Linux)
+Without the panel, use the command tool: `ros2 run ornithopter_sim ornithopter_cmd.py --model bird3 start`.
+Launch options and topics: [docs/ros2_gazebo.md](docs/ros2_gazebo.md) · panel: [ros2/gui/README.md](ros2/gui/README.md).
+
+## Your own ornithopter
 
 ```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBIRD2_ROS_VERSION=0
-cmake --build build
-ctest --test-dir build --output-on-failure        # 115 unit tests
-build/core/ornithopter_cli fly --duration 30 --out-dir out
-build/core/ornithopter_cli drive --out sweep.csv
+python -m tools.ornithopter_import path/to/model.sdf --out build/import/mybird     # analyse + review page
+#   open build/import/mybird/review.html, correct, download mapping.json
+python -m tools.ornithopter_import path/to/model.sdf --out build/import/mybird --mapping mapping.json
+python tools/tune_airframe.py build/import/mybird/gazebo/mybird/airframe.json --speed 8
+build/core/ornithopter_cli fly --airframe build/import/mybird/gazebo/mybird/airframe.json
+ros2 launch ornithopter_sim ornithopter.launch.py model:=mybird model_path:=$PWD/build/import/mybird/gazebo
 ```
 
-`bash tools/run_core_checks.sh` builds, tests and runs every study in one command.
+What your model needs and how to correct the mapping: **[import guide](docs/bring_your_own_ornithopter.md)**.
 
-## Repository layout
+## Documentation
 
-| Folder | Content |
+| document | content |
 |---|---|
-| `core/` | physics library (C++17, no ROS/Gazebo), unit tests, `ornithopter_cli` |
-| `gui/` | the control panel (Qt), also as a stand-alone program |
-| `ros2/` | Gazebo Harmonic systems, ROS 2 panel transport, launch, bridge, worlds |
-| `include/`, `src/` | Gazebo Classic plugins and the ROS 1 panel transport |
-| `models/bird2/` | the bird2 model and meshes |
-| `tools/` | mesh planform extraction, model generator, consistency checker, check script |
-| `docs/` | user guide, physics model, model changes, ROS 2 port notes, panel |
-| `results/` | CSV data and plots of every study quoted here |
+| [docs/user_guide.md](docs/user_guide.md) | building, the command-line simulator, the tools, the airframes |
+| [docs/bring_your_own_ornithopter.md](docs/bring_your_own_ornithopter.md) | importing and flying your own model |
+| [docs/airframe_format.md](docs/airframe_format.md) | every key of `airframe.json` |
+| [docs/physics_model.md](docs/physics_model.md) | the physics: wake, dynamic stall, unsteady terms, drive |
+| [docs/ros2_gazebo.md](docs/ros2_gazebo.md) | ROS 2 / Gazebo build, launch, topics |
+| [ros2/gui/README.md](ros2/gui/README.md) | the flight lab panel |
+| [docs/wing_design.md](docs/wing_design.md) | wing sections, twist, jointed wings |
+| [RELEASE_NOTES.md](RELEASE_NOTES.md) | what changed from v2 |
 
-Full instructions (topics, parameters, CSV logs, conventions): [`docs/user_guide.md`](docs/user_guide.md).
-Equations and assumptions: [`docs/physics_model.md`](docs/physics_model.md).
+## Layout
 
-## Limits
+| folder | content |
+|---|---|
+| `core/` | physics library `ornithopter_core` (C++17, no ROS), `ornithopter_cli`, unit tests |
+| `airframes/` | bird2 (v2's bird), bird3, bird3b |
+| `ros2/` | Gazebo Harmonic system, chase camera, flight lab panel, launch, worlds, models, command tool |
+| `tools/` | importer, trim and tuning, studies (mechanism, wing, linkage loads, v2 vs v3), Gazebo model writer |
+| `results/` | study results (tables, plots) referenced by the docs |
+| `legacy_v2/` | v2's ROS 1 / Gazebo Classic sources, for reference |
 
-- Aero, motor and battery values are estimates; nothing is validated against a real flight or a
-  wind tunnel.
-- Quasi-steady aerodynamics: no dynamic stall, no wake model.
-- The ROS 1 / Gazebo Classic build has not been run since the rework.
+## Verified
 
-## How v2 was made
-
-The v2 rework (physics library, ROS 2 port, control panel) was implemented with an AI coding
-agent under the author's direction, from the author's original v1 code, model and bug analysis,
-and tested by the author in Gazebo Harmonic.
+- 93/93 core tests (27,732 checks), 16/16 CTest suites, 6/6 importer tests; 40 stand-alone flight cases.
+- Built and run in ROS 2 Jazzy with Gazebo Harmonic 8.15 under WSL: bird2, bird3, bird3b and an imported model,
+  both worlds, restart, height hold, steering, manual frequency, telemetry and the flight lab panel.
+- Not verified: any physical flight. The wake can produce induced-velocity spikes when wings flap fast at low
+  speed; bird3 uses a 3 m/s cap, other airframes may need the same setting.
 
 ## License
 
-Apache License 2.0 — see [`LICENSE`](LICENSE).
+Apache-2.0 (`LICENSE`, `NOTICE`). Earlier versions: tags `v1` and `v2` of this repository.

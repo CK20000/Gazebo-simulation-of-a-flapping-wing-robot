@@ -1,47 +1,33 @@
 <?xml version="1.0"?>
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
-  <name>bird2</name>
-  <version>2.0.0</version>
+  <name>ornithopter_sim</name>
+  <version>3.0.0</version>
   <description>
-    Flapping-wing robot (ornithopter) simulation: a plain C++ physics library (blade-element
-    aerodynamics, motor and crank drive, tail control), Gazebo plugins that wrap it and a Qt
-    control panel.  Builds for ROS 1 Noetic + Gazebo Classic 11 and for ROS 2 + Gazebo Harmonic.
+    Flapping-wing robot (ornithopter) simulator for any airframe: a plain C++ physics library (blade-element
+    aerodynamics with a vortex wake, dynamic stall and unsteady terms; motor, gearbox, crank mechanism, hinge
+    springs and battery; attitude and height control), one generic Gazebo Harmonic system that flies any
+    airframe.json, an import tool that turns a user's SDF/URDF model into an airframe, and the bird2/bird3
+    airframes.  ROS 2 Jazzy + Gazebo Harmonic, or stand-alone (plain CMake).
   </description>
   <author>CK</author>
   <maintainer email="kdcs234@gmail.com">CK</maintainer>
   <license>Apache-2.0</license>
 
-  <buildtool_depend condition="$ROS_VERSION == 1">catkin</buildtool_depend>
-  <buildtool_depend condition="$ROS_VERSION == 2">ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake</buildtool_depend>
 
-  <!-- ROS 1 Noetic + Gazebo Classic 11 -->
-  <depend condition="$ROS_VERSION == 1">roscpp</depend>
-  <depend condition="$ROS_VERSION == 1">gazebo_ros</depend>
-  <depend condition="$ROS_VERSION == 1">std_srvs</depend>
-
-  <!-- ROS 2 + Gazebo Harmonic (Jazzy: Gazebo comes through the *_vendor packages) -->
-  <depend condition="$ROS_VERSION == 2">rclcpp</depend>
-  <depend condition="$ROS_VERSION == 2">ros_gz_interfaces</depend>
-  <depend condition="$ROS_VERSION == 2">gz_sim_vendor</depend>
-  <depend condition="$ROS_VERSION == 2">gz_plugin_vendor</depend>
-  <exec_depend condition="$ROS_VERSION == 2">ros_gz_sim</exec_depend>
-  <exec_depend condition="$ROS_VERSION == 2">ros_gz_bridge</exec_depend>
-  <exec_depend condition="$ROS_VERSION == 2">launch</exec_depend>
-  <exec_depend condition="$ROS_VERSION == 2">launch_ros</exec_depend>
-
-  <!-- both -->
-  <depend>std_msgs</depend>
-  <depend>geometry_msgs</depend>
-  <!-- control panel (optional: without them the package builds without the GUI) -->
-  <depend>qtbase5-dev</depend>
-  <depend>libqcustomplot-dev</depend>
+  <!-- ROS 2 Jazzy ships Gazebo Harmonic through the *_vendor packages -->
+  <depend>gz_sim_vendor</depend>
+  <depend>gz_plugin_vendor</depend>
+  <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
 
   <export>
-    <build_type condition="$ROS_VERSION == 1">catkin</build_type>
-    <build_type condition="$ROS_VERSION == 2">ament_cmake</build_type>
-    <!-- Gazebo Classic (ROS 1): where gazebo_ros finds the model and the plugins -->
-    <gazebo_ros gazebo_model_path="${prefix}/models"/>
-    <gazebo_ros plugin_path="${prefix}/lib" gazebo_media_path="${prefix}"/>
+    <build_type>ament_cmake</build_type>
   </export>
 </package>

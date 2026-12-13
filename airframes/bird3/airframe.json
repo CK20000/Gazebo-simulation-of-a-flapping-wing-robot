@@ -1,0 +1,1342 @@
+{
+ "format": "ornithopter-airframe/1",
+ "name": "bird3",
+ "description": "v3 ornithopter: bird2's wing and tail planforms (CAD wings: carbon spar, root rib and one diagonal, five printed 4 % aerofoil ribs, sewn ripstop sail, two-point root; CAD elevons) on the v3 mechanism concept A iteration 5 (dual crank, transverse gearbox, four-bar per wing; bought motor and pinion, wire-EDM gears, bearings and built-up cranks) (cad/bird3_flapping_mechanism.FCStd), motor Hacker A10-9L, shoulders at y = +-22 mm, centric crank-rocker (stroke -16..+24 deg, equal down/up time), gear ratio 20.1167, Ti torsion-bar hinge springs 2.06 N m/rad relaxed at -16 deg, frame kit: carbon longerons, carbon rods and tubes, PA12 connectors, TPU head and harness (front arch, tail boom), a carbon avionics tray under the gearbox (tools/hinge_frame.py, cad/bird3_airframe.FCStd group FrameKit), uncovered, 3S 1300 mAh battery at x = 92.2 mm.  Mass 421.0 g, centre of gravity x = 57.5 mm.  Built by tools/make_bird3_airframes.py; trims by tools/compare_v2_v3.py --write-trims (design speed 9.5 m/s).",
+ "links": [
+  {
+   "name": "dummy",
+   "mass": 0.362842,
+   "com": [
+    0.066655,
+    0.022855,
+    0.000823
+   ],
+   "inertia": {
+    "ixx": 0.000364391,
+    "iyy": 0.00187414,
+    "izz": 0.0016185,
+    "ixy": 1.81449e-06,
+    "ixz": 0.000263311,
+    "iyz": -7.27655e-07
+   }
+  },
+  {
+   "name": "link_4",
+   "parent": "dummy",
+   "joint": {
+    "name": "joint_4",
+    "type": "revolute",
+    "xyz": [
+     0,
+     0.045,
+     0.0375
+    ],
+    "rpy": [
+     1.5707999999999998,
+     0,
+     0
+    ],
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "lower": -0.45,
+    "upper": 0.45,
+    "effort": 8,
+    "velocity": 80,
+    "damping": 0.001
+   },
+   "mass": 0.024125,
+   "com": [
+    0.055484,
+    0.021561,
+    -0.197333
+   ],
+   "inertia": {
+    "ixx": 0.000532406,
+    "iyy": 0.000596674,
+    "izz": 7.55914e-05,
+    "ixy": -6.37281e-06,
+    "ixz": 7.50416e-05,
+    "iyz": 5.34479e-05
+   },
+   "_mass_source": "CAD WT_WingL (results/generative/wings_tail/mass_properties.json)"
+  },
+  {
+   "name": "link_6",
+   "parent": "dummy",
+   "joint": {
+    "name": "joint_6",
+    "type": "revolute",
+    "xyz": [
+     0.109,
+     0.001,
+     0.0375
+    ],
+    "rpy": [
+     1.5708000000000002,
+     7e-06,
+     7.000000000000001e-06
+    ],
+    "axis": [
+     -1,
+     0,
+     0
+    ],
+    "lower": -0.45,
+    "upper": 0.45,
+    "effort": 8,
+    "velocity": 80,
+    "damping": 0.001
+   },
+   "mass": 0.024125,
+   "com": [
+    -0.053518,
+    0.02156,
+    0.197333
+   ],
+   "inertia": {
+    "ixx": 0.000532407,
+    "iyy": 0.000596674,
+    "izz": 7.55904e-05,
+    "ixy": -6.37289e-06,
+    "ixz": -7.50381e-05,
+    "iyz": -5.34485e-05
+   },
+   "_mass_source": "CAD WT_WingR (results/generative/wings_tail/mass_properties.json)"
+  },
+  {
+   "name": "link_8",
+   "parent": "dummy",
+   "joint": {
+    "name": "joint_8",
+    "type": "revolute",
+    "xyz": [
+     -0.14971,
+     0.023,
+     0.0265
+    ],
+    "rpy": [
+     1.5707999999999998,
+     0,
+     0
+    ],
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "lower": -0.52,
+    "upper": 0.52,
+    "effort": 1,
+    "velocity": 20,
+    "damping": 0.0005
+   },
+   "mass": 0.004977,
+   "com": [
+    -0.116286,
+    0.000306,
+    -0.032394
+   ],
+   "inertia": {
+    "ixx": 4.81014e-06,
+    "iyy": 3.28582e-05,
+    "izz": 2.80755e-05,
+    "ixy": 1.87695e-07,
+    "ixz": -3.66555e-06,
+    "iyz": 7.68218e-08
+   },
+   "_mass_source": "CAD WT_ElevonL (results/generative/wings_tail/mass_properties.json)"
+  },
+  {
+   "name": "link_10",
+   "parent": "dummy",
+   "joint": {
+    "name": "joint_10",
+    "type": "revolute",
+    "xyz": [
+     -0.14971,
+     0.023,
+     0.0265
+    ],
+    "rpy": [
+     1.5707999999999998,
+     0,
+     0
+    ],
+    "axis": [
+     0,
+     0,
+     1
+    ],
+    "lower": -0.52,
+    "upper": 0.52,
+    "effort": 1,
+    "velocity": 20,
+    "damping": 0.0005
+   },
+   "mass": 0.004977,
+   "com": [
+    -0.116286,
+    0.000306,
+    0.032394
+   ],
+   "inertia": {
+    "ixx": 4.81014e-06,
+    "iyy": 3.28582e-05,
+    "izz": 2.80755e-05,
+    "ixy": 1.87722e-07,
+    "ixz": 3.66555e-06,
+    "iyz": -7.68569e-08
+   },
+   "_mass_source": "CAD WT_ElevonR (results/generative/wings_tail/mass_properties.json)"
+  }
+ ],
+ "surfaces": [
+  {
+   "name": "left_wing",
+   "link": "link_4",
+   "role": "wing",
+   "side": "left",
+   "partner": "right_wing",
+   "planform": {
+    "root": [
+     0,
+     9.4e-05,
+     0
+    ],
+    "span_axis": [
+     0,
+     0.10037647805071487,
+     -0.9949495276917992
+    ],
+    "span_length": 0.550101271237089,
+    "chord_axis": [
+     1,
+     0,
+     0
+    ],
+    "normal_axis": [
+     0,
+     0.9949495276917992,
+     0.10037647805071487
+    ],
+    "stations": [
+     [
+      0,
+      0.088026,
+      0.102
+     ],
+     [
+      0.015625,
+      0.088026,
+      0.102
+     ],
+     [
+      0.046875,
+      0.17113,
+      0.102
+     ],
+     [
+      0.078125,
+      0.170457,
+      0.102
+     ],
+     [
+      0.109375,
+      0.1696,
+      0.102
+     ],
+     [
+      0.140625,
+      0.168743,
+      0.102
+     ],
+     [
+      0.171875,
+      0.167885,
+      0.102
+     ],
+     [
+      0.203125,
+      0.167028,
+      0.102
+     ],
+     [
+      0.234375,
+      0.166171,
+      0.102
+     ],
+     [
+      0.265625,
+      0.165068,
+      0.102
+     ],
+     [
+      0.296875,
+      0.163052,
+      0.102
+     ],
+     [
+      0.328125,
+      0.160954,
+      0.102
+     ],
+     [
+      0.359375,
+      0.158855,
+      0.102
+     ],
+     [
+      0.390625,
+      0.156756,
+      0.102
+     ],
+     [
+      0.421875,
+      0.154657,
+      0.102
+     ],
+     [
+      0.453125,
+      0.152559,
+      0.102
+     ],
+     [
+      0.484375,
+      0.14957,
+      0.102
+     ],
+     [
+      0.515625,
+      0.145847,
+      0.102
+     ],
+     [
+      0.546875,
+      0.142124,
+      0.102
+     ],
+     [
+      0.578125,
+      0.1384,
+      0.102
+     ],
+     [
+      0.609375,
+      0.134677,
+      0.102
+     ],
+     [
+      0.640625,
+      0.130954,
+      0.102
+     ],
+     [
+      0.671875,
+      0.1268,
+      0.102
+     ],
+     [
+      0.703125,
+      0.120494,
+      0.102
+     ],
+     [
+      0.734375,
+      0.113943,
+      0.102
+     ],
+     [
+      0.765625,
+      0.107392,
+      0.102
+     ],
+     [
+      0.796875,
+      0.100841,
+      0.102
+     ],
+     [
+      0.828125,
+      0.09429,
+      0.102
+     ],
+     [
+      0.859375,
+      0.086894,
+      0.102
+     ],
+     [
+      0.890625,
+      0.069783,
+      0.102
+     ],
+     [
+      0.921875,
+      0.050098,
+      0.102
+     ],
+     [
+      0.953125,
+      0.030413,
+      0.102
+     ],
+     [
+      0.984375,
+      0.010752,
+      0.102
+     ],
+     [
+      1,
+      0,
+      0.102
+     ]
+    ]
+   },
+   "strips": 12,
+   "section": {
+    "lift_slope_2d": 6.283185307179586,
+    "lift_slope_3d": 5,
+    "induced_drag_factor_3d": 0.046,
+    "oswald_efficiency": 0.7954,
+    "alpha_zero_lift": -0.08,
+    "alpha_stall": 0.20943951023931956,
+    "stall_blend": 0.06981317007977318,
+    "cd0": 0.022,
+    "cn_separated": 1.8,
+    "suction_efficiency": 0.6,
+    "_source": "4 % cambered ribs (CAD wing), tools/wing_study.py 'cambered plate 4 %'"
+   },
+   "aspect_ratio": 8.7,
+   "twist": {
+    "joint": "joint_4",
+    "up_sign": -1,
+    "incidence": 0,
+    "washout": 0,
+    "rate_gain": 0.032,
+    "span_exponent": 1,
+    "max_dynamic_twist": 0.6
+   },
+   "membrane": {
+    "enabled": false,
+    "twist_compliance": 6
+   },
+   "unsteady": {
+    "enabled": false,
+    "amplitude_1": 0.395,
+    "rate_1": 0.27
+   },
+   "added_mass_factor": 1,
+   "legacy_downwash": false
+  },
+  {
+   "name": "right_wing",
+   "link": "link_6",
+   "role": "wing",
+   "side": "right",
+   "partner": "left_wing",
+   "planform": {
+    "root": [
+     0,
+     9.4e-05,
+     0
+    ],
+    "span_axis": [
+     0,
+     0.10037647805071487,
+     0.9949495276917992
+    ],
+    "span_length": 0.550101271237089,
+    "chord_axis": [
+     1,
+     0,
+     0
+    ],
+    "normal_axis": [
+     0,
+     0.9949495276917992,
+     -0.10037647805071487
+    ],
+    "stations": [
+     [
+      0,
+      0.088026,
+      -0.009
+     ],
+     [
+      0.015625,
+      0.088026,
+      -0.009
+     ],
+     [
+      0.046875,
+      0.17113,
+      -0.009
+     ],
+     [
+      0.078125,
+      0.170457,
+      -0.009
+     ],
+     [
+      0.109375,
+      0.1696,
+      -0.009
+     ],
+     [
+      0.140625,
+      0.168743,
+      -0.009
+     ],
+     [
+      0.171875,
+      0.167885,
+      -0.009
+     ],
+     [
+      0.203125,
+      0.167028,
+      -0.009
+     ],
+     [
+      0.234375,
+      0.166171,
+      -0.009
+     ],
+     [
+      0.265625,
+      0.165068,
+      -0.009
+     ],
+     [
+      0.296875,
+      0.163052,
+      -0.009
+     ],
+     [
+      0.328125,
+      0.160954,
+      -0.009
+     ],
+     [
+      0.359375,
+      0.158855,
+      -0.009
+     ],
+     [
+      0.390625,
+      0.156756,
+      -0.009
+     ],
+     [
+      0.421875,
+      0.154657,
+      -0.009
+     ],
+     [
+      0.453125,
+      0.152559,
+      -0.009
+     ],
+     [
+      0.484375,
+      0.14957,
+      -0.009
+     ],
+     [
+      0.515625,
+      0.145847,
+      -0.009
+     ],
+     [
+      0.546875,
+      0.142124,
+      -0.009
+     ],
+     [
+      0.578125,
+      0.1384,
+      -0.009
+     ],
+     [
+      0.609375,
+      0.134677,
+      -0.009
+     ],
+     [
+      0.640625,
+      0.130954,
+      -0.009
+     ],
+     [
+      0.671875,
+      0.1268,
+      -0.009
+     ],
+     [
+      0.703125,
+      0.120494,
+      -0.009
+     ],
+     [
+      0.734375,
+      0.113943,
+      -0.009
+     ],
+     [
+      0.765625,
+      0.107392,
+      -0.009
+     ],
+     [
+      0.796875,
+      0.100841,
+      -0.009
+     ],
+     [
+      0.828125,
+      0.09429,
+      -0.009
+     ],
+     [
+      0.859375,
+      0.086894,
+      -0.009
+     ],
+     [
+      0.890625,
+      0.069783,
+      -0.009
+     ],
+     [
+      0.921875,
+      0.050098,
+      -0.009
+     ],
+     [
+      0.953125,
+      0.030413,
+      -0.009
+     ],
+     [
+      0.984375,
+      0.010752,
+      -0.009
+     ],
+     [
+      1,
+      0,
+      -0.009
+     ]
+    ]
+   },
+   "strips": 12,
+   "section": {
+    "lift_slope_2d": 6.283185307179586,
+    "lift_slope_3d": 5,
+    "induced_drag_factor_3d": 0.046,
+    "oswald_efficiency": 0.7954,
+    "alpha_zero_lift": -0.08,
+    "alpha_stall": 0.20943951023931956,
+    "stall_blend": 0.06981317007977318,
+    "cd0": 0.022,
+    "cn_separated": 1.8,
+    "suction_efficiency": 0.6,
+    "_source": "4 % cambered ribs (CAD wing), tools/wing_study.py 'cambered plate 4 %'"
+   },
+   "aspect_ratio": 8.7,
+   "twist": {
+    "joint": "joint_6",
+    "up_sign": 1,
+    "incidence": 0,
+    "washout": 0,
+    "rate_gain": 0.032,
+    "span_exponent": 1,
+    "max_dynamic_twist": 0.6
+   },
+   "membrane": {
+    "enabled": false,
+    "twist_compliance": 6
+   },
+   "unsteady": {
+    "enabled": false,
+    "amplitude_1": 0.395,
+    "rate_1": 0.27
+   },
+   "added_mass_factor": 1,
+   "legacy_downwash": false
+  },
+  {
+   "name": "left_tail",
+   "link": "link_8",
+   "role": "tail",
+   "side": "left",
+   "partner": "right_tail",
+   "planform": {
+    "root": [
+     0,
+     0,
+     0
+    ],
+    "span_axis": [
+     0,
+     0,
+     -1
+    ],
+    "span_length": 0.113081,
+    "chord_axis": [
+     1,
+     0,
+     0
+    ],
+    "normal_axis": [
+     0,
+     1,
+     0
+    ],
+    "stations": [
+     [
+      0,
+      0.002,
+      0.001
+     ],
+     [
+      0.020833,
+      0.002,
+      0.001
+     ],
+     [
+      0.0625,
+      0.002,
+      0.001
+     ],
+     [
+      0.104167,
+      0.137489,
+      -0.092256
+     ],
+     [
+      0.145833,
+      0.181574,
+      -0.070211
+     ],
+     [
+      0.1875,
+      0.180452,
+      -0.070206
+     ],
+     [
+      0.229167,
+      0.17933,
+      -0.070201
+     ],
+     [
+      0.270833,
+      0.208252,
+      -0.037617
+     ],
+     [
+      0.3125,
+      0.17941,
+      -0.067135
+     ],
+     [
+      0.354167,
+      0.17718,
+      -0.067462
+     ],
+     [
+      0.395833,
+      0.173253,
+      -0.069432
+     ],
+     [
+      0.4375,
+      0.167492,
+      -0.073009
+     ],
+     [
+      0.479167,
+      0.165261,
+      -0.07301
+     ],
+     [
+      0.520833,
+      0.156251,
+      -0.079756
+     ],
+     [
+      0.5625,
+      0.142646,
+      -0.091128
+     ],
+     [
+      0.604167,
+      0.129041,
+      -0.102499
+     ],
+     [
+      0.645833,
+      0.115436,
+      -0.11387
+     ],
+     [
+      0.6875,
+      0.101832,
+      -0.125239
+     ],
+     [
+      0.729167,
+      0.088227,
+      -0.136606
+     ],
+     [
+      0.770833,
+      0.074622,
+      -0.14797
+     ],
+     [
+      0.8125,
+      0.061017,
+      -0.15933
+     ],
+     [
+      0.854167,
+      0.047413,
+      -0.170681
+     ],
+     [
+      0.895833,
+      0.033808,
+      -0.182012
+     ],
+     [
+      0.9375,
+      0.020232,
+      -0.193284
+     ],
+     [
+      0.979167,
+      0.006742,
+      -0.204148
+     ],
+     [
+      1,
+      0,
+      -0.204148
+     ]
+    ]
+   },
+   "strips": 8,
+   "section": {
+    "lift_slope_2d": 6.283185307179586,
+    "lift_slope_3d": 2.6,
+    "induced_drag_factor_3d": 0.2,
+    "oswald_efficiency": 0.7958,
+    "alpha_zero_lift": 0,
+    "alpha_stall": 0.3141592653589793,
+    "stall_blend": 0.08726646259971647,
+    "cd0": 0.02,
+    "cn_separated": 1.6,
+    "suction_efficiency": 0
+   },
+   "aspect_ratio": 2,
+   "added_mass_factor": 1,
+   "legacy_downwash": true
+  },
+  {
+   "name": "right_tail",
+   "link": "link_10",
+   "role": "tail",
+   "side": "right",
+   "partner": "left_tail",
+   "planform": {
+    "root": [
+     0,
+     0,
+     0
+    ],
+    "span_axis": [
+     0,
+     0,
+     1
+    ],
+    "span_length": 0.113081,
+    "chord_axis": [
+     1,
+     0,
+     0
+    ],
+    "normal_axis": [
+     0,
+     1,
+     0
+    ],
+    "stations": [
+     [
+      0,
+      0.002,
+      0.001
+     ],
+     [
+      0.020833,
+      0.002,
+      0.001
+     ],
+     [
+      0.0625,
+      0.002,
+      0.001
+     ],
+     [
+      0.104167,
+      0.137489,
+      -0.092256
+     ],
+     [
+      0.145833,
+      0.181574,
+      -0.070211
+     ],
+     [
+      0.1875,
+      0.180452,
+      -0.070206
+     ],
+     [
+      0.229167,
+      0.17933,
+      -0.070201
+     ],
+     [
+      0.270833,
+      0.208252,
+      -0.037617
+     ],
+     [
+      0.3125,
+      0.17941,
+      -0.067135
+     ],
+     [
+      0.354167,
+      0.17718,
+      -0.067462
+     ],
+     [
+      0.395833,
+      0.173253,
+      -0.069432
+     ],
+     [
+      0.4375,
+      0.167492,
+      -0.073009
+     ],
+     [
+      0.479167,
+      0.165261,
+      -0.07301
+     ],
+     [
+      0.520833,
+      0.156251,
+      -0.079756
+     ],
+     [
+      0.5625,
+      0.142646,
+      -0.091128
+     ],
+     [
+      0.604167,
+      0.129041,
+      -0.102499
+     ],
+     [
+      0.645833,
+      0.115436,
+      -0.11387
+     ],
+     [
+      0.6875,
+      0.101832,
+      -0.125239
+     ],
+     [
+      0.729167,
+      0.088227,
+      -0.136606
+     ],
+     [
+      0.770833,
+      0.074622,
+      -0.14797
+     ],
+     [
+      0.8125,
+      0.061017,
+      -0.15933
+     ],
+     [
+      0.854167,
+      0.047413,
+      -0.170681
+     ],
+     [
+      0.895833,
+      0.033808,
+      -0.182012
+     ],
+     [
+      0.9375,
+      0.020232,
+      -0.193284
+     ],
+     [
+      0.979167,
+      0.006742,
+      -0.204148
+     ],
+     [
+      1,
+      0,
+      -0.204148
+     ]
+    ]
+   },
+   "strips": 8,
+   "section": {
+    "lift_slope_2d": 6.283185307179586,
+    "lift_slope_3d": 2.6,
+    "induced_drag_factor_3d": 0.2,
+    "oswald_efficiency": 0.7958,
+    "alpha_zero_lift": 0,
+    "alpha_stall": 0.3141592653589793,
+    "stall_blend": 0.08726646259971647,
+    "cd0": 0.02,
+    "cn_separated": 1.6,
+    "suction_efficiency": 0
+   },
+   "aspect_ratio": 2,
+   "added_mass_factor": 1,
+   "legacy_downwash": true
+  }
+ ],
+ "body": {
+  "drag_area": [
+   0.0038,
+   0.0,
+   0.01
+  ],
+  "drag_point": [
+   0.03,
+   0.023,
+   0.004
+  ],
+  "keel": {
+   "slice_length": 0.02,
+   "plane_y": 0.023,
+   "potential_factor": 0.35,
+   "vortex_factor": 1.2,
+   "head_hinge_x": 0.16,
+   "head_max_deflection": 0,
+   "head_time_constant": 0.06,
+   "stations": [
+    [
+     -0.137,
+     0.002823,
+     0.020773
+    ],
+    [
+     -0.117,
+     0.004866,
+     0.02034
+    ],
+    [
+     -0.097,
+     0.006845,
+     0.019727
+    ],
+    [
+     -0.077,
+     0.008439,
+     0.017921
+    ],
+    [
+     -0.057,
+     0.009229,
+     0.016342
+    ],
+    [
+     -0.037,
+     0.009956,
+     0.014888
+    ],
+    [
+     -0.017,
+     0.010331,
+     0.014138
+    ],
+    [
+     0.003,
+     0.010725,
+     0.013393
+    ],
+    [
+     0.023,
+     0.074833,
+     0.012679
+    ],
+    [
+     0.043,
+     0.0788,
+     0.0116
+    ],
+    [
+     0.063,
+     0.094045,
+     0.003977
+    ],
+    [
+     0.083,
+     0.094955,
+     0.003523
+    ],
+    [
+     0.103,
+     0.0912,
+     0.0016
+    ],
+    [
+     0.123,
+     0.085571,
+     -0.001214
+    ],
+    [
+     0.143,
+     0.03056,
+     -0.0006
+    ],
+    [
+     0.163,
+     0.020747,
+     0.009533
+    ],
+    [
+     0.183,
+     0.0274,
+     0.0145
+    ],
+    [
+     0.203,
+     0.0179,
+     0.0146
+    ]
+   ]
+  },
+  "fin": {
+   "_source": "frame kit dorsal fin (KitFin, tools/freecad/build_frame_kit.py)",
+   "area": 0.00546,
+   "height": 0.065,
+   "position": [
+    -0.2155,
+    0.023,
+    0.0638
+   ],
+   "cross_flow_drag": 1.2
+  },
+  "head_roll_mix": 1
+ },
+ "drive": {
+  "type": "motor",
+  "layout": "dual_crank",
+  "four_bar": {
+   "_source": "cad/bird3_flapping_mechanism.FCStd, spreadsheet Params (concept A iteration 5)",
+   "design": "explicit",
+   "crank_radius": 0.0068404029,
+   "coupler_length": 0.0224731198,
+   "rocker_length": 0.02,
+   "hinge_u": 0.0135,
+   "hinge_v": 0.026,
+   "branch": -1,
+   "lever_angle": -2.9938438111
+  },
+  "joints": [
+   {
+    "joint": "joint_4",
+    "side": "left",
+    "up_sign": -1
+   },
+   {
+    "joint": "joint_6",
+    "side": "right",
+    "up_sign": 1
+   }
+  ],
+  "motor": {
+   "supply_voltage": 11.1,
+   "torque_constant": 0.005617,
+   "winding_resistance": 0.21,
+   "no_load_current": 0.72,
+   "rotor_inertia": 7e-07,
+   "gear_ratio": 20.1167,
+   "gear_efficiency": 0.85,
+   "current_limit": 7.5,
+   "_source": "Hacker A10-9L (97100009); gears: docs/mechanism_v3.md"
+  },
+  "linkage": {
+   "coupling_stiffness": 150,
+   "coupling_damping": 0.6,
+   "differential_stiffness": 20,
+   "differential_damping": 0.02,
+   "coupling_torque_limit": 6,
+   "crank_inertia": 2e-05,
+   "crank_viscous_friction": 0.0002,
+   "spring_stiffness": 2.0582,
+   "spring_rest_angle": -0.279253
+  },
+  "speed_control": {
+   "kp": 0.3,
+   "ki": 3,
+   "frequency_slew": 6,
+   "max_frequency": 10.5,
+   "min_frequency": 0.2
+  },
+  "battery": {
+   "enabled": true,
+   "cells": 3,
+   "capacity_mah": 1300.0,
+   "internal_resistance": 0.03,
+   "initial_charge": 0.95,
+   "cutoff_cell_voltage": 3.3
+  }
+ },
+ "controls": [
+  {
+   "name": "left_tail",
+   "joint": "joint_8",
+   "up_sign": -1,
+   "mix": {
+    "pitch": 1,
+    "roll": -1,
+    "yaw": 0
+   },
+   "limit": 0.52,
+   "servo": {
+    "stiffness": 4,
+    "damping": 0.03,
+    "slew_rate": 4.1,
+    "torque_limit": 0.165
+   }
+  },
+  {
+   "name": "right_tail",
+   "joint": "joint_10",
+   "up_sign": -1,
+   "mix": {
+    "pitch": 1,
+    "roll": 1,
+    "yaw": 0
+   },
+   "limit": 0.52,
+   "servo": {
+    "stiffness": 4,
+    "damping": 0.03,
+    "slew_rate": 4.1,
+    "torque_limit": 0.165
+   }
+  }
+ ],
+ "controller": {
+  "height": {
+   "kp": 1.5,
+   "ki": 0.15,
+   "kd": 2,
+   "correction_min": -5,
+   "correction_max": 3,
+   "integral_limit": 3,
+   "trim_frequency": 5.925,
+   "filter_time": 0.15,
+   "climb_rate_up": 0.8,
+   "climb_rate_down": 0.8,
+   "climb_feedforward": 2.5,
+   "climb_slew": 1.5,
+   "capture_lead": 0.5,
+   "descent_floor": 1
+  },
+  "pitch": {
+   "kp": 0.8,
+   "ki": 0.8,
+   "kd": 0.06,
+   "max_deflection": 0.35,
+   "integral_limit": 0.3,
+   "trim_setpoint": 0.03592969704740566,
+   "trim_deflection": -0.011519173063162575,
+   "speed_reference": 9.5,
+   "speed_gain": 0.05,
+   "speed_range": 0.25,
+   "speed_filter_time": 0.4,
+   "stick_range": 0.04,
+   "filter_time": 0.08
+  },
+  "roll": {
+   "kp": 0.5,
+   "ki": 0.1,
+   "kd": 0.1,
+   "max_deflection": 0.17,
+   "integral_limit": 0.1,
+   "stick_range": 0.35,
+   "filter_time": 0.08
+  },
+  "hold_height_after_start": true,
+  "ground_cutoff": true,
+  "ground_cutoff_height": 0.1
+ },
+ "launch": {
+  "start_position": [
+   0,
+   0,
+   2
+  ],
+  "start_pitch_up": 0.03592969704740566,
+  "start_heading": 0,
+  "launch_speed": 9.5,
+  "launch_duration": 1,
+  "launch_gain": 15,
+  "launch_max_acceleration": 40
+ },
+ "aero": {
+  "air_density": 1.23,
+  "wind": [
+   0,
+   0,
+   0
+  ],
+  "acceleration_filter_time": 0.004,
+  "downwash": {
+   "factor": 0.073,
+   "time_constant": 0.05
+  },
+  "wake": {
+   "enabled": true,
+   "wake_core_chord_fraction": 0.3,
+   "max_induced_speed": 3.0
+  },
+  "dynamic_stall": true,
+  "pitch_rate_effects": true
+ },
+ "_layout": {
+  "battery_x_mm": 92.2,
+  "battery_slide_mm": [
+   88.0,
+   106.0
+  ],
+  "target_cg_x_mm": 57.5,
+  "cg_x_mm": 57.51,
+  "mass_g": 421.046,
+  "camera_g": 0.0
+ }
+}

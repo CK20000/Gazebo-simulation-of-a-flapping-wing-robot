@@ -1,0 +1,203 @@
+{
+ "design": "concept A iteration 1 (dual crank four-bar, pinned eyes)",
+ "airframe": "airframes/bird3/airframe.json",
+ "cases": {
+  "cruise": {
+   "wings": [
+    {
+     "wingbeats": 29,
+     "compression_peak_N": 43.191955,
+     "tension_peak_N": 37.553385,
+     "abs_peak_N": 43.191955,
+     "mean_N": 10.065944285697325,
+     "alternating_N": 40.37267,
+     "reversals_per_wingbeat": 2.0,
+     "force_rate_peak_N_per_ms": 13.734990333340948,
+     "pushrod_torque_peak_Nm": 0.84352495,
+     "spring_torque_peak_Nm": 1.3927494,
+     "wing_rate_peak_rad_s": 48.738012959722205,
+     "wing_acceleration_peak_rad_s2": 11588.319695245948,
+     "wing_jerk_peak_rad_s3": 2190544.6557832826
+    },
+    {
+     "wingbeats": 29,
+     "compression_peak_N": 43.278077,
+     "tension_peak_N": 37.385815,
+     "abs_peak_N": 43.278077,
+     "mean_N": 10.125554109580019,
+     "alternating_N": 40.331946,
+     "reversals_per_wingbeat": 2.0,
+     "force_rate_peak_N_per_ms": 13.762421333340958,
+     "pushrod_torque_peak_Nm": 0.8451821,
+     "spring_torque_peak_Nm": 1.3925511,
+     "wing_rate_peak_rad_s": 48.70686561996561,
+     "wing_acceleration_peak_rad_s2": 11590.45887097202,
+     "wing_jerk_peak_rad_s3": 2190555.7289277595
+    }
+   ]
+  },
+  "climb_full": {
+   "wings": [
+    {
+     "wingbeats": 44,
+     "compression_peak_N": 76.855224,
+     "tension_peak_N": 89.867289,
+     "abs_peak_N": 89.867289,
+     "mean_N": 10.592455666136498,
+     "alternating_N": 83.3612565,
+     "reversals_per_wingbeat": 2.0,
+     "force_rate_peak_N_per_ms": 15.468056333341902,
+     "pushrod_torque_peak_Nm": 1.6494326,
+     "spring_torque_peak_Nm": 1.3996884,
+     "wing_rate_peak_rad_s": 37.271486783812314,
+     "wing_acceleration_peak_rad_s2": 19333.178366973865,
+     "wing_jerk_peak_rad_s3": 3822072.785845122
+    },
+    {
+     "wingbeats": 44,
+     "compression_peak_N": 76.648266,
+     "tension_peak_N": 90.498236,
+     "abs_peak_N": 90.498236,
+     "mean_N": 10.609523412179,
+     "alternating_N": 83.573251,
+     "reversals_per_wingbeat": 2.0,
+     "force_rate_peak_N_per_ms": 15.140115000008393,
+     "pushrod_torque_peak_Nm": 1.661013,
+     "spring_torque_peak_Nm": 1.3998711,
+     "wing_rate_peak_rad_s": 37.10657741018282,
+     "wing_acceleration_peak_rad_s2": 19206.583301427814,
+     "wing_jerk_peak_rad_s3": 3786500.4205597164
+    }
+   ]
+  },
+  "pull_up": {
+   "wings": [
+    {
+     "wingbeats": 31,
+     "compression_peak_N": 52.170894,
+     "tension_peak_N": 58.803871,
+     "abs_peak_N": 58.803871,
+     "mean_N": 9.668769899040022,
+     "alternating_N": 55.487382499999995,
+     "reversals_per_wingbeat": 2.0,
+     "force_rate_peak_N_per_ms": 6.340354000003513,
+     "pushrod_torque_peak_Nm": 1.0727426,
+     "spring_torque_peak_Nm": 1.3951631,
+     "wing_rate_peak_rad_s": 67.17932473370134,
+     "wing_acceleration_peak_rad_s2": 19705.423531157474,
+     "wing_jerk_peak_rad_s3": 3326927.6639421894
+    },
+    {
+     "wingbeats": 31,
+     "compression_peak_N": 52.251599,
+     "tension_peak_N": 58.580611,
+     "abs_peak_N": 58.580611,
+     "mean_N": 9.734784522944667,
+     "alternating_N": 55.416105,
+     "reversals_per_wingbeat": 2.0,
+     "force_rate_peak_N_per_ms": 6.3729713333368645,
+     "pushrod_torque_peak_Nm": 1.0686698,
+     "spring_torque_peak_Nm": 1.3950072,
+     "wing_rate_peak_rad_s": 67.16149425613749,
+     "wing_acceleration_peak_rad_s2": 19700.884382265802,
+     "wing_jerk_peak_rad_s3": 3325949.18065006
+    }
+   ]
+  }
+ },
+ "parts": [
+  {
+   "part": "crank pin",
+   "idealisation": "cantilever_pin",
+   "material": "al7075",
+   "peak_stress_MPa": 228.8,
+   "static_factor": 2.5,
+   "fatigue_factor": 0.48,
+   "note": "2 mm pin machined on the 7075 crank, eye 3 mm thick",
+   "case": "climb_full",
+   "wing": 0
+  },
+  {
+   "part": "rocker pin",
+   "idealisation": "cantilever_pin",
+   "material": "al7075",
+   "peak_stress_MPa": 228.8,
+   "static_factor": 2.5,
+   "fatigue_factor": 0.48,
+   "note": "2 mm pin on the 7075 horn",
+   "case": "climb_full",
+   "wing": 0
+  },
+  {
+   "part": "pushrod",
+   "idealisation": "column",
+   "material": "cfrp_ud",
+   "peak_stress_MPa": 28.8,
+   "static_factor": 52.07,
+   "fatigue_factor": 25.41,
+   "buckling_load_N": 3040.8,
+   "buckling_factor": 39.67,
+   "note": "CFRP strip 3 x 2 mm (weak axis)",
+   "case": "climb_full",
+   "wing": 1
+  },
+  {
+   "part": "rocker horn",
+   "idealisation": "beam_rect",
+   "material": "al7075",
+   "peak_stress_MPa": 120.7,
+   "static_factor": 4.74,
+   "fatigue_factor": 0.91,
+   "note": "6 mm wide horn next to the hub",
+   "case": "climb_full",
+   "wing": 1
+  },
+  {
+   "part": "horn-to-tube bond",
+   "idealisation": "bond",
+   "material": "epoxy_bond",
+   "peak_stress_MPa": 14.7,
+   "static_factor": 1.36,
+   "fatigue_factor": 0.43,
+   "note": "horn bonded on the 6 mm wing tube over its 2 mm thickness",
+   "case": "climb_full",
+   "wing": 1
+  },
+  {
+   "part": "wing root tube in torsion",
+   "idealisation": "tube_torsion",
+   "material": "cfrp_tube_shear",
+   "peak_stress_MPa": 42.3,
+   "static_factor": 1.42,
+   "fatigue_factor": 0.74,
+   "note": "carbon tube 6/3.2 between horn and spar socket",
+   "case": "climb_full",
+   "wing": 0
+  },
+  {
+   "part": "torsion bar",
+   "idealisation": "shaft_torsion",
+   "material": "ti64",
+   "peak_stress_MPa": 324.7,
+   "static_factor": 1.69,
+   "fatigue_factor": 1.13,
+   "note": "Ti-6Al-4V 2.8 mm, active 133 mm",
+   "case": "climb_full",
+   "wing": 0
+  },
+  {
+   "part": "hinge bushings",
+   "idealisation": "bushing",
+   "material": "pa66gf30",
+   "peak_stress_MPa": 2.5,
+   "static_factor": 14.28,
+   "fatigue_factor": null,
+   "pv_MPa_m_s": 0.314,
+   "pv_limit": 1.75,
+   "pv_factor": 5.57,
+   "note": "two flanged sintered-bronze bushings 6 x 2 mm per wing",
+   "case": "pull_up",
+   "wing": 0
+  }
+ ]
+}

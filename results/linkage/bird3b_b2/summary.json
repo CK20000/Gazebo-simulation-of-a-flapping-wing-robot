@@ -1,0 +1,256 @@
+{
+ "design": "bird3b frame kit (412.3 g, 24:1)",
+ "airframe": "airframes/bird3b/airframe.json",
+ "cases": {
+  "cruise": {
+   "wings": [
+    {
+     "wingbeats": 29,
+     "compression_peak_N": 41.120689,
+     "tension_peak_N": 18.809283,
+     "abs_peak_N": 41.120689,
+     "mean_N": 16.236903807748458,
+     "alternating_N": 29.964986,
+     "reversals_per_wingbeat": 2.0,
+     "force_rate_peak_N_per_ms": 1.8771350305925913,
+     "pushrod_torque_peak_Nm": 0.7928914,
+     "spring_torque_peak_Nm": 1.4281013,
+     "wing_rate_peak_rad_s": 13.779486100841668,
+     "wing_acceleration_peak_rad_s2": 630.5101925934795,
+     "wing_jerk_peak_rad_s3": 49175.15371605818,
+     "flap_frequency_hz": 5.891913856156034,
+     "cubic_mean_force_N": 29.050768897590174,
+     "rms_force_N": 26.933260269952363
+    },
+    {
+     "wingbeats": 29,
+     "compression_peak_N": 41.241992,
+     "tension_peak_N": 18.706398,
+     "abs_peak_N": 41.241992,
+     "mean_N": 16.353631786032878,
+     "alternating_N": 29.974195,
+     "reversals_per_wingbeat": 2.0,
+     "force_rate_peak_N_per_ms": 1.8783781976586031,
+     "pushrod_torque_peak_Nm": 0.79549527,
+     "spring_torque_peak_Nm": 1.4278983,
+     "wing_rate_peak_rad_s": 13.780221663138216,
+     "wing_acceleration_peak_rad_s2": 630.6068464224901,
+     "wing_jerk_peak_rad_s3": 49174.82625843883,
+     "flap_frequency_hz": 5.891913856156034,
+     "cubic_mean_force_N": 29.14625081349401,
+     "rms_force_N": 27.014378485192758
+    }
+   ]
+  },
+  "climb_full": {
+   "wings": [
+    {
+     "wingbeats": 41,
+     "compression_peak_N": 143.26741,
+     "tension_peak_N": 98.450005,
+     "abs_peak_N": 143.26741,
+     "mean_N": 16.372951297607575,
+     "alternating_N": 120.85870750000001,
+     "reversals_per_wingbeat": 5.560975609756097,
+     "force_rate_peak_N_per_ms": 24.510497364690156,
+     "pushrod_torque_peak_Nm": 2.717593,
+     "spring_torque_peak_Nm": 1.4902025,
+     "wing_rate_peak_rad_s": 31.508758195262594,
+     "wing_acceleration_peak_rad_s2": 7134.620342891154,
+     "wing_jerk_peak_rad_s3": 2969584.3469525697,
+     "flap_frequency_hz": 10.504739943633101,
+     "cubic_mean_force_N": 64.76413502048044,
+     "rms_force_N": 56.60111703406996
+    },
+    {
+     "wingbeats": 41,
+     "compression_peak_N": 144.26678,
+     "tension_peak_N": 87.793356,
+     "abs_peak_N": 144.26678,
+     "mean_N": 17.33677287525125,
+     "alternating_N": 116.030068,
+     "reversals_per_wingbeat": 5.560975609756097,
+     "force_rate_peak_N_per_ms": 23.94704075429325,
+     "pushrod_torque_peak_Nm": 2.7368109,
+     "spring_torque_peak_Nm": 1.4913042,
+     "wing_rate_peak_rad_s": 31.44461046960015,
+     "wing_acceleration_peak_rad_s2": 7082.076775593757,
+     "wing_jerk_peak_rad_s3": 2917640.4745968278,
+     "flap_frequency_hz": 10.504739943633101,
+     "cubic_mean_force_N": 65.11408003043312,
+     "rms_force_N": 56.79667017483124
+    }
+   ]
+  },
+  "pull_up": {
+   "wings": [
+    {
+     "wingbeats": 25,
+     "compression_peak_N": 45.412342,
+     "tension_peak_N": 26.328874,
+     "abs_peak_N": 45.412342,
+     "mean_N": 16.239236217197664,
+     "alternating_N": 35.870608000000004,
+     "reversals_per_wingbeat": 2.0,
+     "force_rate_peak_N_per_ms": 3.0753459616756698,
+     "pushrod_torque_peak_Nm": 0.86596536,
+     "spring_torque_peak_Nm": 1.4300636,
+     "wing_rate_peak_rad_s": 15.262597562929336,
+     "wing_acceleration_peak_rad_s2": 858.8576354781359,
+     "wing_jerk_peak_rad_s3": 52341.13985808791,
+     "flap_frequency_hz": 5.827505827505829,
+     "cubic_mean_force_N": 29.42479772864715,
+     "rms_force_N": 27.172972420735633
+    },
+    {
+     "wingbeats": 25,
+     "compression_peak_N": 45.677077,
+     "tension_peak_N": 26.120498,
+     "abs_peak_N": 45.677077,
+     "mean_N": 16.463567393300448,
+     "alternating_N": 35.8987875,
+     "reversals_per_wingbeat": 2.0,
+     "force_rate_peak_N_per_ms": 3.077989291300959,
+     "pushrod_torque_peak_Nm": 0.87094869,
+     "spring_torque_peak_Nm": 1.4296643,
+     "wing_rate_peak_rad_s": 15.263913124648164,
+     "wing_acceleration_peak_rad_s2": 859.0516648421855,
+     "wing_jerk_peak_rad_s3": 52345.035788671405,
+     "flap_frequency_hz": 5.827505827505829,
+     "cubic_mean_force_N": 29.594720915732115,
+     "rms_force_N": 27.31689055758533
+    }
+   ]
+  }
+ },
+ "parts": [
+  {
+   "part": "crank pin (both rod ends)",
+   "idealisation": "double_shear_pin",
+   "material": "steel_hardened",
+   "peak_stress_MPa": 91.8,
+   "static_factor": 10.89,
+   "fatigue_factor": 4.14,
+   "note": "4 mm pin, rod ends at y +-3.5 between webs at +-7.5: M = 4 F, 2 F through the pin",
+   "case": "climb_full",
+   "wing": 1
+  },
+  {
+   "part": "crank webs",
+   "idealisation": "beam_rect",
+   "material": "al7075",
+   "peak_stress_MPa": 36.7,
+   "static_factor": 15.58,
+   "fatigue_factor": 3.0,
+   "note": "two 2 mm webs, each F (half of both rods) at the crank radius",
+   "case": "climb_full",
+   "wing": 1
+  },
+  {
+   "part": "rod ends (M3, steel/PTFE)",
+   "idealisation": "rated",
+   "material": "bearing",
+   "peak_stress_MPa": null,
+   "static_factor": 3.47,
+   "fatigue_factor": 1.39,
+   "peak_load_N": 144.3,
+   "note": "ASSUMED rating: check the data sheet of the chosen M3 rod end",
+   "case": "climb_full",
+   "wing": 1
+  },
+  {
+   "part": "pushrod (CFRP rod 4 mm)",
+   "idealisation": "column",
+   "material": "cfrp_ud",
+   "peak_stress_MPa": 11.4,
+   "static_factor": 131.57,
+   "fatigue_factor": 69.32,
+   "buckling_load_N": 18983.4,
+   "buckling_factor": 132.5,
+   "note": "pultruded rod, rod ends bonded/threaded",
+   "case": "climb_full",
+   "wing": 0
+  },
+  {
+   "part": "lever bolt (M3, double shear)",
+   "idealisation": "double_shear_pin",
+   "material": "steel_8_8",
+   "peak_stress_MPa": 84.4,
+   "static_factor": 9.48,
+   "fatigue_factor": 2.96,
+   "note": "M3 8.8 bolt through the clevis (gap 6.2 mm)",
+   "case": "climb_full",
+   "wing": 1
+  },
+  {
+   "part": "clevis cheeks",
+   "idealisation": "beam_rect",
+   "material": "ti64",
+   "peak_stress_MPa": 90.2,
+   "static_factor": 10.54,
+   "fatigue_factor": 5.32,
+   "note": "Ti-6Al-4V rocker: two 1.5 mm cheeks, each F/2 at the 20 mm lever",
+   "case": "climb_full",
+   "wing": 1
+  },
+  {
+   "part": "rocker shaft in torsion",
+   "idealisation": "tube_torsion",
+   "material": "ti64",
+   "peak_stress_MPa": 79.8,
+   "static_factor": 6.86,
+   "fatigue_factor": 3.87,
+   "note": "Ti-6Al-4V rocker shaft 6/4 (integral with the clevis)",
+   "case": "climb_full",
+   "wing": 0
+  },
+  {
+   "part": "wing spar root in bending",
+   "idealisation": "round_bending",
+   "material": "cfrp_ud",
+   "peak_stress_MPa": 254.4,
+   "static_factor": 5.9,
+   "fatigue_factor": 3.1,
+   "note": "CFRP tube 5 x 3 mm at the socket exit (CAD kit)",
+   "case": "climb_full",
+   "wing": 0
+  },
+  {
+   "part": "rocker bearings",
+   "idealisation": "ball_bearing",
+   "material": "bearing",
+   "peak_stress_MPa": null,
+   "static_factor": 2.01,
+   "fatigue_factor": null,
+   "peak_load_N": 108.2,
+   "L10_hours": 27537.0,
+   "note": "MR106ZZ (6x10x3)",
+   "case": "climb_full",
+   "wing": 1
+  },
+  {
+   "part": "crank bearings",
+   "idealisation": "ball_bearing",
+   "material": "bearing",
+   "peak_stress_MPa": null,
+   "static_factor": 2.98,
+   "fatigue_factor": null,
+   "peak_load_N": 144.3,
+   "L10_hours": 120659.0,
+   "note": "695ZZ (5x13x4), NSK Cr 1080 N / C0r 430 N (catalogue value to confirm), each about one rod force",
+   "case": "climb_full",
+   "wing": 1
+  },
+  {
+   "part": "torsion bar",
+   "idealisation": "shaft_torsion",
+   "material": "ti64",
+   "peak_stress_MPa": 281.1,
+   "static_factor": 1.95,
+   "fatigue_factor": 1.3,
+   "note": "Ti-6Al-4V 3.0 mm, 170 mm active",
+   "case": "climb_full",
+   "wing": 0
+  }
+ ]
+}

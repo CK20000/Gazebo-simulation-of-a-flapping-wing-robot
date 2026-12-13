@@ -1,625 +1,179 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- bird2 ornithopter - Gazebo Harmonic (gz-sim 8) systems.  Inertials, joint limits and plugin parameters are written by tools/generate_models.py from the physics library; edit there, or edit here and expect tools/check_consistency.py to report the difference. -->
-<sdf version="1.7">
+<?xml version="1.0"?>
+<sdf version="1.9">
   <model name="bird2">
+    <!-- written by tools/ornithopter_import from airframe.json; the physics is in airframe.json -->
     <link name="dummy">
+      <pose>0 0 0 0 -0 0</pose>
       <inertial>
-        <pose>0.065 0.023 -0.007466 0 -0 0</pose>
-        <!--fuselage, gears, battery and components; wings and tail carry their own mass again, and the centre of mass sits ahead of the neutral point (see docs/model_changes.md)-->
+        <pose>0.065 0.023 -0.007466 0 0 0</pose>
         <mass>0.3598516</mass>
-        <inertia>
-          <ixx>5.79725e-05</ixx>
-          <ixy>3.35936e-05</ixy>
-          <ixz>2.34318e-05</ixz>
-          <iyy>0.000884561</iyy>
-          <iyz>-7.85447e-06</iyz>
-          <izz>0.0008822</izz>
-        </inertia>
+        <inertia><ixx>5.79725e-05</ixx><ixy>3.35936e-05</ixy><ixz>2.34318e-05</ixz><iyy>0.000884561</iyy><iyz>-7.85447e-06</iyz><izz>0.0008822</izz></inertia>
       </inertial>
-      <collision name="dummy_fixed_joint_lump__link_0_collision">
+      <visual name="visual_0">
         <pose>0 0 0 0 -0 0</pose>
-        <geometry>
-          <mesh>
-            <scale>1 1 1</scale>
-            <uri>model://bird2/meshes/link_0.STL</uri>
-          </mesh>
-        </geometry>
-        <surface>
-          <contact>
-            <ode />
-          </contact>
-          <friction>
-            <ode />
-          </friction>
-        </surface>
-      </collision>
-      <collision name="dummy_fixed_joint_lump__link_1_collision_1">
-        <pose>0.14 0.0215 0.005 -1.5708 0.57201 -0</pose>
-        <geometry>
-          <mesh>
-            <scale>1 1 1</scale>
-            <uri>model://bird2/meshes/link_1.STL</uri>
-          </mesh>
-        </geometry>
-        <surface>
-          <contact>
-            <ode />
-          </contact>
-          <friction>
-            <ode />
-          </friction>
-        </surface>
-      </collision>
-      <collision name="dummy_fixed_joint_lump__link_2_collision_2">
-        <pose>1e-06 0.043 -0.005 -1.5708 0 2e-06</pose>
-        <geometry>
-          <mesh>
-            <scale>1 1 1</scale>
-            <uri>model://bird2/meshes/link_2.STL</uri>
-          </mesh>
-        </geometry>
-        <surface>
-          <contact>
-            <ode />
-          </contact>
-          <friction>
-            <ode />
-          </friction>
-        </surface>
-      </collision>
-      <collision name="dummy_fixed_joint_lump__link_3_collision_3">
-        <pose>0 0.024 0.075 -1.5708 0 0</pose>
-        <geometry>
-          <mesh>
-            <scale>1 1 1</scale>
-            <uri>model://bird2/meshes/link_3.STL</uri>
-          </mesh>
-        </geometry>
-        <surface>
-          <contact>
-            <ode />
-          </contact>
-          <friction>
-            <ode />
-          </friction>
-        </surface>
-      </collision>
-      <collision name="dummy_fixed_joint_lump__link_5_collision_4">
-        <pose>0.2 0.022 0.075 -1.5708 0 -3.14159</pose>
-        <geometry>
-          <mesh>
-            <scale>1 1 1</scale>
-            <uri>model://bird2/meshes/link_5.STL</uri>
-          </mesh>
-        </geometry>
-        <surface>
-          <contact>
-            <ode />
-          </contact>
-          <friction>
-            <ode />
-          </friction>
-        </surface>
-      </collision>
-      <collision name="dummy_fixed_joint_lump__link_7_collision_5">
+        <geometry><mesh><uri>model://bird2/meshes/link_0_0.STL</uri><scale>1 1 1</scale></mesh></geometry>
+      </visual>
+      <visual name="visual_1">
+        <pose>0.14 0.0215 0.005 -1.5708 0.57201 0</pose>
+        <geometry><mesh><uri>model://bird2/meshes/link_1_1.STL</uri><scale>1 1 1</scale></mesh></geometry>
+      </visual>
+      <visual name="visual_2">
+        <pose>1e-06 0.043 -0.005 -1.5708 -0 2e-06</pose>
+        <geometry><mesh><uri>model://bird2/meshes/link_2_2.STL</uri><scale>1 1 1</scale></mesh></geometry>
+      </visual>
+      <visual name="visual_3">
+        <pose>0 0.024 0.075 -1.5708 -0 0</pose>
+        <geometry><mesh><uri>model://bird2/meshes/link_3_3.STL</uri><scale>1 1 1</scale></mesh></geometry>
+      </visual>
+      <visual name="visual_4">
+        <pose>0.2 0.022 0.075 -1.5708 -0 -3.14159</pose>
+        <geometry><mesh><uri>model://bird2/meshes/link_5_4.STL</uri><scale>1 1 1</scale></mesh></geometry>
+      </visual>
+      <visual name="visual_5">
         <pose>0 0.023 0 1.5708 -0 0</pose>
-        <geometry>
-          <mesh>
-            <scale>1 1 1</scale>
-            <uri>model://bird2/meshes/link_7.STL</uri>
-          </mesh>
-        </geometry>
-      </collision>
-      <collision name="dummy_fixed_joint_lump__link_9_collision_6">
+        <geometry><mesh><uri>model://bird2/meshes/link_7_5.STL</uri><scale>1 1 1</scale></mesh></geometry>
+      </visual>
+      <visual name="visual_6">
         <pose>0 0.023 0 1.5708 -0 0</pose>
-        <geometry>
-          <mesh>
-            <scale>1 1 1</scale>
-            <uri>model://bird2/meshes/link_9.STL</uri>
-          </mesh>
-        </geometry>
-      </collision>
-      <visual name="dummy_fixed_joint_lump__link_0_visual">
+        <geometry><mesh><uri>model://bird2/meshes/link_9_6.STL</uri><scale>1 1 1</scale></mesh></geometry>
+      </visual>
+      <collision name="collision_7">
         <pose>0 0 0 0 -0 0</pose>
-        <geometry>
-          <mesh>
-            <scale>1 1 1</scale>
-            <uri>model://bird2/meshes/link_0.STL</uri>
-          </mesh>
-        </geometry>
-      </visual>
-      <visual name="dummy_fixed_joint_lump__link_1_visual_1">
-        <pose>0.14 0.0215 0.005 -1.5708 0.57201 -0</pose>
-        <geometry>
-          <mesh>
-            <scale>1 1 1</scale>
-            <uri>model://bird2/meshes/link_1.STL</uri>
-          </mesh>
-        </geometry>
-      </visual>
-      <visual name="dummy_fixed_joint_lump__link_2_visual_2">
-        <pose>1e-06 0.043 -0.005 -1.5708 0 2e-06</pose>
-        <geometry>
-          <mesh>
-            <scale>1 1 1</scale>
-            <uri>model://bird2/meshes/link_2.STL</uri>
-          </mesh>
-        </geometry>
-      </visual>
-      <visual name="dummy_fixed_joint_lump__link_3_visual_3">
-        <pose>0 0.024 0.075 -1.5708 0 0</pose>
-        <geometry>
-          <mesh>
-            <scale>1 1 1</scale>
-            <uri>model://bird2/meshes/link_3.STL</uri>
-          </mesh>
-        </geometry>
-      </visual>
-      <visual name="dummy_fixed_joint_lump__link_5_visual_4">
-        <pose>0.2 0.022 0.075 -1.5708 0 -3.14159</pose>
-        <geometry>
-          <mesh>
-            <scale>1 1 1</scale>
-            <uri>model://bird2/meshes/link_5.STL</uri>
-          </mesh>
-        </geometry>
-      </visual>
-      <visual name="dummy_fixed_joint_lump__link_7_visual_5">
+        <geometry><mesh><uri>model://bird2/meshes/link_0_0.STL</uri><scale>1 1 1</scale></mesh></geometry>
+      </collision>
+      <collision name="collision_8">
+        <pose>0.14 0.0215 0.005 -1.5708 0.57201 0</pose>
+        <geometry><mesh><uri>model://bird2/meshes/link_1_1.STL</uri><scale>1 1 1</scale></mesh></geometry>
+      </collision>
+      <collision name="collision_9">
+        <pose>1e-06 0.043 -0.005 -1.5708 -0 2e-06</pose>
+        <geometry><mesh><uri>model://bird2/meshes/link_2_2.STL</uri><scale>1 1 1</scale></mesh></geometry>
+      </collision>
+      <collision name="collision_10">
+        <pose>0 0.024 0.075 -1.5708 -0 0</pose>
+        <geometry><mesh><uri>model://bird2/meshes/link_3_3.STL</uri><scale>1 1 1</scale></mesh></geometry>
+      </collision>
+      <collision name="collision_11">
+        <pose>0.2 0.022 0.075 -1.5708 -0 -3.14159</pose>
+        <geometry><mesh><uri>model://bird2/meshes/link_5_4.STL</uri><scale>1 1 1</scale></mesh></geometry>
+      </collision>
+      <collision name="collision_12">
         <pose>0 0.023 0 1.5708 -0 0</pose>
-        <geometry>
-          <mesh>
-            <scale>1 1 1</scale>
-            <uri>model://bird2/meshes/link_7.STL</uri>
-          </mesh>
-        </geometry>
-      </visual>
-      <visual name="dummy_fixed_joint_lump__link_9_visual_6">
+        <geometry><mesh><uri>model://bird2/meshes/link_7_5.STL</uri><scale>1 1 1</scale></mesh></geometry>
+      </collision>
+      <collision name="collision_13">
         <pose>0 0.023 0 1.5708 -0 0</pose>
-        <geometry>
-          <mesh>
-            <scale>1 1 1</scale>
-            <uri>model://bird2/meshes/link_9.STL</uri>
-          </mesh>
-        </geometry>
+        <geometry><mesh><uri>model://bird2/meshes/link_9_6.STL</uri><scale>1 1 1</scale></mesh></geometry>
+      </collision>
+    </link>
+    <link name="link_4">
+      <pose>0 0.0315 0.0375 1.5708 -0 0</pose>
+      <inertial>
+        <pose>0.034546 0.022687 -0.22421 0 0 0</pose>
+        <mass>0.01963</mass>
+        <inertia><ixx>0.00039334</ixx><ixy>-3.8751e-06</ixy><ixz>3.8497e-05</ixz><iyy>0.00043498</iyy><iyz>3.9291e-05</iyz><izz>4.9572e-05</izz></inertia>
+      </inertial>
+      <visual name="visual_0">
+        <pose>0 0 0 0 -0 0</pose>
+        <geometry><mesh><uri>model://bird2/meshes/link_4_7.STL</uri><scale>1 1 1</scale></mesh></geometry>
       </visual>
-      <self_collide>1</self_collide>
+      <collision name="collision_1">
+        <pose>0 0 0 0 -0 0</pose>
+        <geometry><mesh><uri>model://bird2/meshes/link_4_7.STL</uri><scale>1 1 1</scale></mesh></geometry>
+      </collision>
+    </link>
+    <link name="link_6">
+      <pose>0.109 0.014499 0.0375 1.5708 7e-06 7e-06</pose>
+      <inertial>
+        <pose>-0.076465 0.022688 0.22422 0 0 0</pose>
+        <mass>0.01963</mass>
+        <inertia><ixx>0.0003933</ixx><ixy>-3.8767e-06</ixy><ixz>-3.8513e-05</ixz><iyy>0.00043493</iyy><iyz>-3.9288e-05</iyz><izz>4.9561e-05</izz></inertia>
+      </inertial>
+      <visual name="visual_0">
+        <pose>0 0 0 0 5.758437e-22 0</pose>
+        <geometry><mesh><uri>model://bird2/meshes/link_6_8.STL</uri><scale>1 1 1</scale></mesh></geometry>
+      </visual>
+      <collision name="collision_1">
+        <pose>0 0 0 0 5.758437e-22 0</pose>
+        <geometry><mesh><uri>model://bird2/meshes/link_6_8.STL</uri><scale>1 1 1</scale></mesh></geometry>
+      </collision>
+    </link>
+    <link name="link_8">
+      <pose>-0.14971 0.023 0.0265 1.5708 -0 0</pose>
+      <inertial>
+        <pose>-0.14737 5.2e-05 -0.042891 0 0 0</pose>
+        <mass>0.00448</mass>
+        <inertia><ixx>2.8137e-06</ixx><ixy>4.3881e-09</ixy><ixz>-1.4142e-06</ixz><iyy>1.9017e-05</iyy><iyz>1.5548e-09</iyz><izz>1.6205e-05</izz></inertia>
+      </inertial>
+      <visual name="visual_0">
+        <pose>0 0 0 0 -0 0</pose>
+        <geometry><mesh><uri>model://bird2/meshes/link_8_9.STL</uri><scale>1 1 1</scale></mesh></geometry>
+      </visual>
+      <collision name="collision_1">
+        <pose>0 0 0 0 -0 0</pose>
+        <geometry><mesh><uri>model://bird2/meshes/link_8_9.STL</uri><scale>1 1 1</scale></mesh></geometry>
+      </collision>
+    </link>
+    <link name="link_10">
+      <pose>-0.14971 0.023 0.0265 1.5708 -0 0</pose>
+      <inertial>
+        <pose>-0.14738 5.2e-05 0.042883 0 0 0</pose>
+        <mass>0.00448</mass>
+        <inertia><ixx>2.8136e-06</ixx><ixy>4.4027e-09</ixy><ixz>1.414e-06</ixz><iyy>1.9016e-05</iyy><iyz>-1.5539e-09</iyz><izz>1.6204e-05</izz></inertia>
+      </inertial>
+      <visual name="visual_0">
+        <pose>0 0 0 0 -0 0</pose>
+        <geometry><mesh><uri>model://bird2/meshes/link_10_10.STL</uri><scale>1 1 1</scale></mesh></geometry>
+      </visual>
+      <collision name="collision_1">
+        <pose>0 0 0 0 -0 0</pose>
+        <geometry><mesh><uri>model://bird2/meshes/link_10_10.STL</uri><scale>1 1 1</scale></mesh></geometry>
+      </collision>
     </link>
     <joint name="joint_4" type="revolute">
-      <pose relative_to="dummy">0 0.0315 0.0375 1.5708 -0 0</pose>
       <parent>dummy</parent>
       <child>link_4</child>
+      <pose>0 0 0 0 0 0</pose>
       <axis>
         <xyz>-1 0 0</xyz>
-        <limit>
-          <lower>-0.45</lower>
-          <upper>0.45</upper>
-          <effort>8</effort>
-          <velocity>80</velocity>
-        </limit>
-        <dynamics>
-          <damping>0.001</damping>
-          <spring_reference>0</spring_reference>
-          <spring_stiffness>0</spring_stiffness>
-        </dynamics>
+        <limit><lower>-0.45</lower><upper>0.45</upper><effort>8</effort><velocity>80</velocity></limit>
+        <dynamics><damping>0.001</damping></dynamics>
       </axis>
     </joint>
-    <link name="link_4">
-      <pose relative_to="joint_4">0 0 0 0 -0 0</pose>
-      <inertial>
-        <pose>0.034546 0.022687 -0.22421 0 -0 0</pose>
-        <!--CAD mass restored (the original file had 2e-06 kg here and the mass lumped into dummy)-->
-        <mass>0.01963</mass>
-        <inertia>
-          <ixx>0.00039334</ixx>
-          <ixy>-3.8751e-06</ixy>
-          <ixz>3.8497e-05</ixz>
-          <iyy>0.00043498</iyy>
-          <iyz>3.9291e-05</iyz>
-          <izz>4.9572e-05</izz>
-        </inertia>
-      </inertial>
-      <collision name="link_4_collision">
-        <pose>0 0 0 0 -0 0</pose>
-        <geometry>
-          <mesh>
-            <scale>1 1 1</scale>
-            <uri>model://bird2/meshes/link_4.STL</uri>
-          </mesh>
-        </geometry>
-        <surface>
-          <contact>
-            <ode />
-          </contact>
-          <friction>
-            <ode />
-          </friction>
-        </surface>
-      </collision>
-      <visual name="link_4_visual">
-        <pose>0 0 0 0 -0 0</pose>
-        <geometry>
-          <mesh>
-            <scale>1 1 1</scale>
-            <uri>model://bird2/meshes/link_4.STL</uri>
-          </mesh>
-        </geometry>
-      </visual>
-      <self_collide>0</self_collide>
-    </link>
     <joint name="joint_6" type="revolute">
-      <pose relative_to="dummy">0.109 0.014499 0.0375 1.5708 7e-06 7e-06</pose>
       <parent>dummy</parent>
       <child>link_6</child>
+      <pose>0 0 0 0 0 0</pose>
       <axis>
         <xyz>-1 0 0</xyz>
-        <limit>
-          <lower>-0.45</lower>
-          <upper>0.45</upper>
-          <effort>8</effort>
-          <velocity>80</velocity>
-        </limit>
-        <dynamics>
-          <damping>0.001</damping>
-          <spring_reference>0</spring_reference>
-          <spring_stiffness>0</spring_stiffness>
-        </dynamics>
+        <limit><lower>-0.45</lower><upper>0.45</upper><effort>8</effort><velocity>80</velocity></limit>
+        <dynamics><damping>0.001</damping></dynamics>
       </axis>
     </joint>
-    <link name="link_6">
-      <pose relative_to="joint_6">0 0 0 0 -0 0</pose>
-      <inertial>
-        <pose>-0.076465 0.022688 0.22422 0 -0 0</pose>
-        <!--CAD mass restored (the original file had 2e-06 kg here and the mass lumped into dummy)-->
-        <mass>0.01963</mass>
-        <inertia>
-          <ixx>0.0003933</ixx>
-          <ixy>-3.8767e-06</ixy>
-          <ixz>-3.8513e-05</ixz>
-          <iyy>0.00043493</iyy>
-          <iyz>-3.9288e-05</iyz>
-          <izz>4.9561e-05</izz>
-        </inertia>
-      </inertial>
-      <collision name="link_6_collision">
-        <pose>0 0 0 0 -0 0</pose>
-        <geometry>
-          <mesh>
-            <scale>1 1 1</scale>
-            <uri>model://bird2/meshes/link_6.STL</uri>
-          </mesh>
-        </geometry>
-        <surface>
-          <contact>
-            <ode />
-          </contact>
-          <friction>
-            <ode />
-          </friction>
-        </surface>
-      </collision>
-      <visual name="link_6_visual">
-        <pose>0 0 0 0 -0 0</pose>
-        <geometry>
-          <mesh>
-            <scale>1 1 1</scale>
-            <uri>model://bird2/meshes/link_6.STL</uri>
-          </mesh>
-        </geometry>
-      </visual>
-      <self_collide>0</self_collide>
-    </link>
     <joint name="joint_8" type="revolute">
-      <pose relative_to="dummy">-0.14971 0.023 0.0265 1.5708 -0 0</pose>
       <parent>dummy</parent>
       <child>link_8</child>
+      <pose>0 0 0 0 0 0</pose>
       <axis>
         <xyz>0 0 1</xyz>
-        <limit>
-          <lower>-0.52</lower>
-          <upper>0.52</upper>
-          <effort>1</effort>
-          <velocity>20</velocity>
-        </limit>
-        <dynamics>
-          <damping>0.0005</damping>
-          <spring_reference>0</spring_reference>
-          <spring_stiffness>0</spring_stiffness>
-        </dynamics>
+        <limit><lower>-0.52</lower><upper>0.52</upper><effort>1</effort><velocity>20</velocity></limit>
+        <dynamics><damping>0.0005</damping></dynamics>
       </axis>
     </joint>
-    <link name="link_8">
-      <pose relative_to="joint_8">0 0 0 0 -0 0</pose>
-      <inertial>
-        <pose>-0.14737 5.2e-05 -0.042891 0 -0 0</pose>
-        <!--CAD mass restored (the original file had 5e-07 kg here and the mass lumped into dummy)-->
-        <mass>0.00448</mass>
-        <inertia>
-          <ixx>2.8137e-06</ixx>
-          <ixy>4.3881e-09</ixy>
-          <ixz>-1.4142e-06</ixz>
-          <iyy>1.9017e-05</iyy>
-          <iyz>1.5548e-09</iyz>
-          <izz>1.6205e-05</izz>
-        </inertia>
-      </inertial>
-      <collision name="link_8_collision">
-        <pose>0 0 0 0 -0 0</pose>
-        <geometry>
-          <mesh>
-            <scale>1 1 1</scale>
-            <uri>model://bird2/meshes/link_8.STL</uri>
-          </mesh>
-        </geometry>
-        <surface>
-          <contact>
-            <ode />
-          </contact>
-          <friction>
-            <ode />
-          </friction>
-        </surface>
-      </collision>
-      <visual name="link_8_visual">
-        <pose>0 0 0 0 -0 0</pose>
-        <geometry>
-          <mesh>
-            <scale>1 1 1</scale>
-            <uri>model://bird2/meshes/link_8.STL</uri>
-          </mesh>
-        </geometry>
-      </visual>
-      <self_collide>0</self_collide>
-    </link>
     <joint name="joint_10" type="revolute">
-      <pose relative_to="dummy">-0.14971 0.023 0.0265 1.5708 -0 0</pose>
       <parent>dummy</parent>
       <child>link_10</child>
+      <pose>0 0 0 0 0 0</pose>
       <axis>
         <xyz>0 0 1</xyz>
-        <limit>
-          <lower>-0.52</lower>
-          <upper>0.52</upper>
-          <effort>1</effort>
-          <velocity>20</velocity>
-        </limit>
-        <dynamics>
-          <damping>0.0005</damping>
-          <spring_reference>0</spring_reference>
-          <spring_stiffness>0</spring_stiffness>
-        </dynamics>
+        <limit><lower>-0.52</lower><upper>0.52</upper><effort>1</effort><velocity>20</velocity></limit>
+        <dynamics><damping>0.0005</damping></dynamics>
       </axis>
     </joint>
-    <link name="link_10">
-      <pose relative_to="joint_10">0 0 0 0 -0 0</pose>
-      <inertial>
-        <pose>-0.14738 5.2e-05 0.042883 0 -0 0</pose>
-        <!--CAD mass restored (the original file had 5e-07 kg here and the mass lumped into dummy)-->
-        <mass>0.00448</mass>
-        <inertia>
-          <ixx>2.8136e-06</ixx>
-          <ixy>4.4027e-09</ixy>
-          <ixz>1.414e-06</ixz>
-          <iyy>1.9016e-05</iyy>
-          <iyz>-1.5539e-09</iyz>
-          <izz>1.6204e-05</izz>
-        </inertia>
-      </inertial>
-      <collision name="link_10_collision">
-        <pose>0 0 0 0 -0 0</pose>
-        <geometry>
-          <mesh>
-            <scale>1 1 1</scale>
-            <uri>model://bird2/meshes/link_10.STL</uri>
-          </mesh>
-        </geometry>
-        <surface>
-          <contact>
-            <ode />
-          </contact>
-          <friction>
-            <ode />
-          </friction>
-        </surface>
-      </collision>
-      <visual name="link_10_visual">
-        <pose>0 0 0 0 -0 0</pose>
-        <geometry>
-          <mesh>
-            <scale>1 1 1</scale>
-            <uri>model://bird2/meshes/link_10.STL</uri>
-          </mesh>
-        </geometry>
-      </visual>
-      <self_collide>0</self_collide>
-    </link>
-    <frame name="joint_2" attached_to="link_1">
-      <pose>-0.1123 0.084193 0.0215 0 0 -0.57201</pose>
-    </frame>
-    <frame name="link_2" attached_to="joint_2" />
-    <frame name="joint_1" attached_to="link_0">
-      <pose>0.14 0.0215 0.005 -1.5708 0.57201 0</pose>
-    </frame>
-    <frame name="link_1" attached_to="joint_1" />
-    <frame name="joint_3" attached_to="link_0">
-      <pose>0 0.024 0.075 -1.5708 0 0</pose>
-    </frame>
-    <frame name="link_3" attached_to="joint_3" />
-    <frame name="joint_5" attached_to="link_0">
-      <pose>0.2 0.022 0.075 -1.5708 -0 -3.14159</pose>
-    </frame>
-    <frame name="link_5" attached_to="joint_5" />
-    <frame name="joint_7" attached_to="link_0">
-      <pose>0 0.023 0 1.5708 -0 0</pose>
-    </frame>
-    <frame name="link_7" attached_to="joint_7" />
-    <frame name="joint_9" attached_to="link_0">
-      <pose>0 0.023 0 1.5708 -0 0</pose>
-    </frame>
-    <frame name="link_9" attached_to="joint_9" />
-    <frame name="dummy_joint" attached_to="dummy">
-      <pose>0 0 0 0 -0 0</pose>
-    </frame>
-    <frame name="link_0" attached_to="dummy_joint" />
-    <plugin filename="bird2_flapping_controller_system" name="bird2_gz::FlappingControllerSystem">
-      <namespace_model>bird2</namespace_model>
-      <motor_supply_voltage>11.1</motor_supply_voltage>  <!-- [V] battery voltage -->
-      <motor_torque_constant>0.0055</motor_torque_constant>  <!-- [N m/A] torque constant = back-EMF constant -->
-      <motor_winding_resistance>0.3</motor_winding_resistance>  <!-- [ohm] winding resistance -->
-      <motor_no_load_current>0.4</motor_no_load_current>  <!-- [A] no-load current (motor friction) -->
-      <motor_rotor_inertia>2.5e-06</motor_rotor_inertia>  <!-- [kg m^2] rotor inertia -->
-      <gear_ratio>20</gear_ratio>  <!-- [-] motor revolutions per crank revolution -->
-      <gear_efficiency>0.85</gear_efficiency>  <!-- [-] gearbox efficiency -->
-      <motor_current_limit>12</motor_current_limit>  <!-- [A] current limit of the speed controller -->
-      <motor_allow_regeneration>false</motor_allow_regeneration>  <!-- [-] true: the controller may brake -->
-      <flap_amplitude>0.35</flap_amplitude>  <!-- [rad] half stroke of the wings -->
-      <rocker_length>0.016</rocker_length>  <!-- [m] lever on the wing spar -->
-      <hinge_distance>0.03365</hinge_distance>  <!-- [m] crank shaft to wing hinge; crank radius and pushrod length follow from it and the amplitude -->
-      <coupling_stiffness>150</coupling_stiffness>  <!-- [N m/rad] pushrod stiffness at the wing hinge -->
-      <coupling_damping>0.6</coupling_damping>  <!-- [N m s/rad] pushrod damping at the wing hinge -->
-      <differential_stiffness>20</differential_stiffness>  <!-- [N m/rad] stiffness against a difference between the two wing angles -->
-      <differential_damping>0.02</differential_damping>  <!-- [N m s/rad] damping of a difference between the two wing angles -->
-      <coupling_torque_limit>6</coupling_torque_limit>  <!-- [N m] largest pushrod torque on one wing -->
-      <crank_inertia>2e-05</crank_inertia>  <!-- [kg m^2] inertia of crank and output gear -->
-      <crank_viscous_friction>0.0002</crank_viscous_friction>  <!-- [N m s/rad] crank bearing friction -->
-      <speed_kp>0.3</speed_kp>  <!-- [V s/rad] crank-speed controller, proportional -->
-      <speed_ki>3</speed_ki>  <!-- [V/rad] crank-speed controller, integral -->
-      <frequency_slew>6</frequency_slew>  <!-- [Hz/s] rate limit of the frequency command -->
-      <max_frequency>10</max_frequency>  <!-- [Hz] largest flapping frequency -->
-      <min_frequency>0.2</min_frequency>  <!-- [Hz] commands below this switch the motor off -->
-      <height_kp>1.5</height_kp>  <!-- [Hz/m] height controller, proportional -->
-      <height_ki>0.15</height_ki>  <!-- [Hz/(m s)] height controller, integral -->
-      <height_kd>2</height_kd>  <!-- [Hz s/m] height controller, climb-rate damping -->
-      <height_correction_min>-5</height_correction_min>  <!-- [Hz] lowest frequency correction -->
-      <height_correction_max>3</height_correction_max>  <!-- [Hz] highest frequency correction -->
-      <height_integral_limit>3</height_integral_limit>  <!-- [Hz] bound of the integral part -->
-      <height_trim_frequency>7.8</height_trim_frequency>  <!-- [Hz] frequency for level flight -->
-      <height_filter_time>0.15</height_filter_time>  <!-- [s] low-pass on height and climb rate -->
-      <height_climb_rate_up>0.8</height_climb_rate_up>  <!-- [m/s] climb at full back pitch stick while the height is held; 0 = the stick does not move the height -->
-      <height_climb_rate_down>0.8</height_climb_rate_down>  <!-- [m/s] descent at full forward pitch stick while the height is held -->
-      <height_climb_feedforward>2.5</height_climb_feedforward>  <!-- [Hz s/m] flapping frequency added per m/s of commanded climb -->
-      <height_climb_slew>1.5</height_climb_slew>  <!-- [m/s^2] how fast the commanded climb rate follows the pitch stick; 0 = at once -->
-      <height_capture_lead>0.5</height_capture_lead>  <!-- [s] stick let go: the height held is the height now plus the climb rate times this -->
-      <height_descent_floor>1</height_descent_floor>  <!-- [m] a descent by pitch stick levels out at this height; 0 = no floor -->
-      <ground_cutoff>true</ground_cutoff>  <!-- [-] stop the motor close to the ground -->
-      <ground_cutoff_height>0.1</ground_cutoff_height>  <!-- [m] height of the ground cut-off -->
-      <hold_height_after_start>true</hold_height_after_start>  <!-- [-] after the start command hold the start height until a frequency is commanded -->
-      <torque_trace_csv>bird2_torque_trace.csv</torque_trace_csv>  <!-- [path] CSV of the motor torque inside each wingbeat -->
-      <torque_trace_decimation>5</torque_trace_decimation>  <!-- [-] write every n-th step to the trace -->
-      <drive_wingbeat_csv></drive_wingbeat_csv>  <!-- [path] CSV with one row of motor data per wingbeat -->
-    </plugin>
-    <plugin filename="bird2_pitching_controller_system" name="bird2_gz::PitchingControllerSystem">
-      <namespace_model1>bird2</namespace_model1>
-      <kp>0.8</kp>  <!-- [rad/rad] tail deflection per unit attitude error -->
-      <ki>0.8</ki>  <!-- [1/s] integral gain -->
-      <kd>0.06</kd>  <!-- [s] tail deflection per unit attitude rate -->
-      <max_deflection>0.35</max_deflection>  <!-- [rad] authority of this axis on the tail -->
-      <integral_limit>0.3</integral_limit>  <!-- [rad] bound of the integral part -->
-      <trim_setpoint>0.098</trim_setpoint>  <!-- [rad] attitude held with the stick centred -->
-      <trim_deflection>0.08</trim_deflection>  <!-- [rad] tail deflection the controller works around (elevator of level flight) -->
-      <stick_range>0.04</stick_range>  <!-- [rad] attitude change at full stick -->
-      <stick_sign>1</stick_sign>  <!-- [-] +1 or -1: direction of the legacy stick command -->
-      <filter_time>0.08</filter_time>  <!-- [s] low-pass on measured attitude and rate -->
-      <speed_reference>10.5</speed_reference>  <!-- [m/s] pitch axis: speed held by raising or lowering the nose; 0 = attitude hold only -->
-      <speed_gain>0.05</speed_gain>  <!-- [rad s/m] pitch axis: attitude change per m/s of speed error -->
-      <speed_range>0.25</speed_range>  <!-- [rad] pitch axis: bound of the speed-hold attitude change -->
-      <speed_filter_time>0.4</speed_filter_time>  <!-- [s] pitch axis: lag of the speed-hold attitude change -->
-      <wind>0 0 0</wind>  <!-- [m/s] pitch axis: steady wind in world axes (same value as in the lift_drag plugin); the held speed is the airspeed -->
-      <servo_stiffness>4</servo_stiffness>  <!-- [N m/rad] tail servo stiffness -->
-      <servo_damping>0.03</servo_damping>  <!-- [N m s/rad] tail servo damping -->
-      <servo_slew_rate>6</servo_slew_rate>  <!-- [rad/s] tail servo speed -->
-      <servo_torque_limit>0.8</servo_torque_limit>  <!-- [N m] tail servo torque limit -->
-    </plugin>
-    <plugin filename="bird2_rolling_controller_system" name="bird2_gz::RollingControllerSystem">
-      <namespace_model2>bird2</namespace_model2>
-      <kp>0.5</kp>  <!-- [rad/rad] tail deflection per unit attitude error -->
-      <ki>0.1</ki>  <!-- [1/s] integral gain -->
-      <kd>0.1</kd>  <!-- [s] tail deflection per unit attitude rate -->
-      <max_deflection>0.17</max_deflection>  <!-- [rad] authority of this axis on the tail -->
-      <integral_limit>0.1</integral_limit>  <!-- [rad] bound of the integral part -->
-      <trim_setpoint>0</trim_setpoint>  <!-- [rad] attitude held with the stick centred -->
-      <trim_deflection>0</trim_deflection>  <!-- [rad] tail deflection the controller works around (elevator of level flight) -->
-      <stick_range>0.35</stick_range>  <!-- [rad] attitude change at full stick -->
-      <stick_sign>1</stick_sign>  <!-- [-] +1 or -1: direction of the legacy stick command -->
-      <filter_time>0.08</filter_time>  <!-- [s] low-pass on measured attitude and rate -->
-      <speed_reference>0</speed_reference>  <!-- [m/s] pitch axis: speed held by raising or lowering the nose; 0 = attitude hold only -->
-      <speed_gain>0</speed_gain>  <!-- [rad s/m] pitch axis: attitude change per m/s of speed error -->
-      <speed_range>0.12</speed_range>  <!-- [rad] pitch axis: bound of the speed-hold attitude change -->
-      <speed_filter_time>0.4</speed_filter_time>  <!-- [s] pitch axis: lag of the speed-hold attitude change -->
-      <wind>0 0 0</wind>  <!-- [m/s] pitch axis: steady wind in world axes (same value as in the lift_drag plugin); the held speed is the airspeed -->
-      <servo_stiffness>4</servo_stiffness>  <!-- [N m/rad] tail servo stiffness -->
-      <servo_damping>0.03</servo_damping>  <!-- [N m s/rad] tail servo damping -->
-      <servo_slew_rate>6</servo_slew_rate>  <!-- [rad/s] tail servo speed -->
-      <servo_torque_limit>0.8</servo_torque_limit>  <!-- [N m] tail servo torque limit -->
-    </plugin>
-    <plugin filename="bird2_lift_drag_system" name="bird2_gz::LiftDragSystem">
-      <namespace_model3>bird2</namespace_model3>
-      <air_density>1.23</air_density>  <!-- [kg/m^3] air density -->
-      <wind>0 0 0</wind>  <!-- [m/s] steady wind in world axes (x y z) -->
-      <acceleration_filter_time>0.004</acceleration_filter_time>  <!-- [s] low-pass on link accelerations used by the added-mass force -->
-      <wing_strips>12</wing_strips>  <!-- [-] blade elements per wing -->
-      <tail_strips>8</tail_strips>  <!-- [-] blade elements per tail half -->
-      <wing_lift_slope>5</wing_lift_slope>  <!-- [1/rad] attached-flow lift slope of the wing -->
-      <wing_alpha_zero_lift>0</wing_alpha_zero_lift>  <!-- [rad] zero-lift angle of the wing section -->
-      <wing_alpha_stall>0.2443460953</wing_alpha_stall>  <!-- [rad] stall angle of the wing section -->
-      <wing_stall_blend>0.06981317008</wing_stall_blend>  <!-- [rad] width of the stall transition -->
-      <wing_cd0>0.025</wing_cd0>  <!-- [-] zero-lift drag coefficient of the wing -->
-      <wing_induced_drag_factor>0.046</wing_induced_drag_factor>  <!-- [-] k in CD = cd0 + k CL^2 -->
-      <wing_cn_separated>1.8</wing_cn_separated>  <!-- [-] normal-force coefficient at 90 deg -->
-      <wing_suction_efficiency>0.6</wing_suction_efficiency>  <!-- [-] leading-edge suction kept in attached flow: 1 lift normal to the wind, 0 force normal to the chord -->
-      <tail_lift_slope>2.6</tail_lift_slope>  <!-- [1/rad] attached-flow lift slope of the tail -->
-      <tail_alpha_stall>0.3141592654</tail_alpha_stall>  <!-- [rad] stall angle of the tail -->
-      <tail_stall_blend>0.0872664626</tail_stall_blend>  <!-- [rad] width of the stall transition -->
-      <tail_cd0>0.02</tail_cd0>  <!-- [-] zero-lift drag coefficient of the tail -->
-      <tail_induced_drag_factor>0.2</tail_induced_drag_factor>  <!-- [-] k in CD = cd0 + k CL^2 -->
-      <tail_cn_separated>1.6</tail_cn_separated>  <!-- [-] normal-force coefficient at 90 deg -->
-      <tail_suction_efficiency>0</tail_suction_efficiency>  <!-- [-] leading-edge suction of the tail plate -->
-      <wing_incidence>0</wing_incidence>  <!-- [rad] built-in incidence of the wings on the body -->
-      <wing_washout>0</wing_washout>  <!-- [rad] built-in twist at the wing tip -->
-      <wing_twist_rate_gain>0.032</wing_twist_rate_gain>  <!-- [s] passive tip twist per unit flap rate -->
-      <wing_twist_span_exponent>1</wing_twist_span_exponent>  <!-- [-] span-wise growth of the passive twist -->
-      <wing_max_dynamic_twist>0.6</wing_max_dynamic_twist>  <!-- [rad] bound of the passive twist -->
-      <wing_added_mass_factor>1</wing_added_mass_factor>  <!-- [-] scale of the wing added mass -->
-      <tail_added_mass_factor>1</tail_added_mass_factor>  <!-- [-] scale of the tail added mass -->
-      <membrane_enabled>false</membrane_enabled>  <!-- [-] true: compliant wing skin (camber and twist follow the load) instead of a rigid plate with a twist law -->
-      <membrane_stiffness>12000</membrane_stiffness>  <!-- [N/m] tension stiffness E*h of the wing skin -->
-      <membrane_pretension>5</membrane_pretension>  <!-- [N/m] chordwise tension of the unloaded skin -->
-      <membrane_slack>0.005</membrane_slack>  <!-- [-] excess length of the unloaded skin -->
-      <membrane_free_chord_fraction>0.6</membrane_free_chord_fraction>  <!-- [-] part of the chord the skin spans unsupported between spar and battens -->
-      <membrane_camber_time_constant>0.012</membrane_camber_time_constant>  <!-- [s] lag of the camber behind the load -->
-      <membrane_max_camber>0.1</membrane_max_camber>  <!-- [-] bound of the camber as a fraction of the chord -->
-      <membrane_stall_gain>1</membrane_stall_gain>  <!-- [rad] stall angle gained per unit camber ratio -->
-      <membrane_twist_compliance>6</membrane_twist_compliance>  <!-- [rad/(N m)] tip twist per unit moment about the spar; > 0 replaces the twist law while the membrane is enabled -->
-      <membrane_twist_time_constant>0.015</membrane_twist_time_constant>  <!-- [s] lag of the aeroelastic twist -->
-      <membrane_areal_mass>0.045</membrane_areal_mass>  <!-- [kg/m^2] skin and battens per unit wing area -->
-      <unsteady_lift_enabled>false</unsteady_lift_enabled>  <!-- [-] true: the wing lift lags behind the angle of attack (Wagner / Theodorsen, finite-wing form) -->
-      <unsteady_lag_amplitude>0.395</unsteady_lag_amplitude>  <!-- [-] A1 of the lift deficiency, 0.5 AR / (2.32 + AR) -->
-      <unsteady_lag_rate>0.27</unsteady_lag_rate>  <!-- [-] b1, decay per semi-chord travelled, 0.181 + 0.772 / AR -->
-      <unsteady_lag_amplitude_2>0</unsteady_lag_amplitude_2>  <!-- [-] A2 of an optional second lag term -->
-      <unsteady_lag_rate_2>0</unsteady_lag_rate_2>  <!-- [-] b2 of the second lag term -->
-      <keel_potential_factor>0.35</keel_potential_factor>  <!-- [-] side force of the fuselage plate, part ~ u*v -->
-      <keel_vortex_factor>1.8</keel_vortex_factor>  <!-- [-] side force of the fuselage plate, part ~ v*|v| -->
-      <head_hinge_x>0.15</head_hinge_x>  <!-- [m] body x of the head hinge (the plate ahead of it is the head) -->
-      <head_max_deflection>0</head_max_deflection>  <!-- [rad] largest head yaw; 0 = the head is fixed, as in the 3-D model -->
-      <head_time_constant>0.06</head_time_constant>  <!-- [s] lag of the head servo -->
-      <head_roll_mix>1</head_roll_mix>  <!-- [-] part of the roll stick that also turns the head -->
-      <fin_area>0</fin_area>  <!-- [m^2] vertical fin on the rear fuselage; 0 = none, as in the 3-D model -->
-      <fin_height>0.09</fin_height>  <!-- [m] span of the fin (with the area: its aspect ratio and side-force slope) -->
-      <fin_position>-0.15 0.023 0.09</fin_position>  <!-- [m] centre of the fin in the body frame (x y z) -->
-      <fin_cross_flow_drag>1.2</fin_cross_flow_drag>  <!-- [-] drag coefficient of the fin for flow normal to it -->
-      <body_drag_area>0.004 0 0.01</body_drag_area>  <!-- [m^2] Cd*A of the fuselage along body x y z -->
-      <body_drag_point>0 0.023 0</body_drag_point>  <!-- [m] where the fuselage drag acts (body frame) -->
-      <downwash_factor>0.073</downwash_factor>  <!-- [rad] wing downwash angle at the tail per unit wing CL -->
-      <downwash_time_constant>0.05</downwash_time_constant>  <!-- [s] lag of the downwash -->
-      <start_position>0 0 2</start_position>  <!-- [m] position set by the start command (x y z) -->
-      <start_pitch_up>0.098</start_pitch_up>  <!-- [rad] nose-up attitude set by the start command -->
-      <start_heading>0</start_heading>  <!-- [rad] heading set by the start command -->
-      <launch_speed>10.5</launch_speed>  <!-- [m/s] speed reached by the launch assist -->
-      <launch_duration>1</launch_duration>  <!-- [s] duration of the launch assist -->
-      <launch_gain>15</launch_gain>  <!-- [1/s] velocity-error gain of the launch assist -->
-      <launch_max_acceleration>40</launch_max_acceleration>  <!-- [m/s^2] limit of the launch assist -->
-      <flap_zero_hysteresis>0.02</flap_zero_hysteresis>  <!-- [rad] wingbeat detection threshold -->
-      <idle_cycle_time>1</idle_cycle_time>  <!-- [s] averaging period while the wings do not flap -->
-      <wingbeat_csv>bird2_wingbeats.csv</wingbeat_csv>  <!-- [path] per-wingbeat CSV: lift, thrust, motor torque -->
+    <plugin filename="ornithopter_system" name="ornithopter_gz::OrnithopterSystem">
+      <airframe>bird2/airframe.json</airframe>
+      <namespace>bird2</namespace>
+      <publish_rate>50</publish_rate>
     </plugin>
   </model>
 </sdf>
