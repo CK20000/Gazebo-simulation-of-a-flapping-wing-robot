@@ -1,0 +1,54 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class polyBoundaryMesh;
+    location "constant/polyMesh";
+    object boundary;
+}
+
+7
+(
+    sleeve
+    {
+        type wall;
+        nFaces 85;
+        startFace 7577;
+    }
+    clothUpper
+    {
+        type wall;
+        nFaces 124;
+        startFace 7662;
+    }
+    clothLower
+    {
+        type wall;
+        nFaces 121;
+        startFace 7786;
+    }
+    hem
+    {
+        type wall;
+        nFaces 1;
+        startFace 7907;
+    }
+    freestream
+    {
+        type patch;
+        nFaces 54;
+        startFace 7908;
+    }
+    exit
+    {
+        type patch;
+        nFaces 22;
+        startFace 7962;
+    }
+    sides
+    {
+        type empty;
+        nFaces 10374;
+        startFace 7984;
+    }
+)

@@ -1,0 +1,21 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class volVectorField;
+    location "0";
+    object U;
+}
+
+dimensions [0 1 -1 0 0 0 0];
+internalField uniform (9.49049688569 0.58780242440444 0);
+boundaryField
+{
+    sleeve { type movingWallVelocity; value uniform (0 0 0); }
+    clothUpper { type movingWallVelocity; value uniform (0 0 0); }
+    clothLower { type movingWallVelocity; value uniform (0 0 0); }
+    hem { type movingWallVelocity; value uniform (0 0 0); }
+    freestream { type fixedValue; value uniform (9.49049688569 0.58780242440444 0); }
+    exit { type inletOutlet; inletValue uniform (9.49049688569 0.58780242440444 0); value uniform (9.49049688569 0.58780242440444 0); }
+    sides { type empty; }
+}

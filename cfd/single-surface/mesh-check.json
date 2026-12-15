@@ -1,0 +1,122 @@
+{
+  "s09-coarse": {
+    "cells": 7041,
+    "geometry": "single-ply exposed sheet, round sleeve",
+    "passed": true,
+    "max_non_orthogonality": 42.68240960087,
+    "max_skewness": 1.330203548173,
+    "min_volume_m3": 1.285995122246e-11,
+    "max_aspect_ratio": 6.464900455523,
+    "small_edges": false,
+    "regions": 1.0,
+    "log_sha256": "a545f98fe1faeda3d0d4c0dce25fcbce9ccdd06324ed1f327048ec80ca66564c",
+    "time_utc": "2026-12-15T10:39:34.375+00:00",
+    "files": {
+      "constant/polyMesh/boundary": "8188e93bd7f7a75e9d7931ee83cc993532f1fd1e1902314107c20baa7e6c9e3b",
+      "constant/polyMesh/faces": "093ae02ec136d5b91f799a264d8ba4ea598dde065065e713beff15081bc2587b",
+      "constant/polyMesh/neighbour": "6033de13d4d067762f2a2a79ca6ecb500ceee843133cba8b14811b6ee5d4d035",
+      "constant/polyMesh/owner": "147ef030a2c4f0e4ad8e5fa302de417f7cf2f215f2a764a049aeaf543c036d7a",
+      "constant/polyMesh/points": "48e971462d89e914c419663c7fe87965165c657c46f2e2356335d5950f1aecba"
+    }
+  },
+  "s05-coarse": {
+    "cells": 9062,
+    "geometry": "single-ply exposed sheet, round sleeve, diagonal rod",
+    "passed": true,
+    "max_non_orthogonality": 42.68749156876,
+    "max_skewness": 1.329080723315,
+    "min_volume_m3": 1.699949620788e-11,
+    "max_aspect_ratio": 5.985315768403,
+    "small_edges": false,
+    "regions": 1.0,
+    "log_sha256": "be3ee9e6b56ff3b4f9105b4e2945551424ebb974d150bd5b852768c9dbe87e68",
+    "time_utc": "2026-12-15T10:39:43.192+00:00",
+    "files": {
+      "constant/polyMesh/boundary": "96dfbc0b654fb7b5bc0f8cf06ee17cc5cc3ec9dc3deb5643f82ab90d06882399",
+      "constant/polyMesh/faces": "20ea13a481a0b7a8c7a5e7cb25d4565a7ef9efcb482ad6266a86d1caf358ce21",
+      "constant/polyMesh/neighbour": "5abc5b42211c3ca6ec6ac687c8a1184d9a87d81713639afb5112f531eb187441",
+      "constant/polyMesh/owner": "f60ebe5ca44a79183afe07ed15fec28d3602bca8c390e4d37298d63948c4a3e9",
+      "constant/polyMesh/points": "53b79c74e4e0cb7806cc31247db86e2e003ef1f9332d07d56e256b6c5cfa6bad"
+    }
+  },
+  "s11-coarse": {
+    "cells": 5187,
+    "geometry": "single-ply exposed sheet, round sleeve",
+    "passed": true,
+    "max_non_orthogonality": 39.18533190993,
+    "max_skewness": 1.316869884294,
+    "min_volume_m3": 1.002065927197e-11,
+    "max_aspect_ratio": 5.297739028105,
+    "small_edges": false,
+    "regions": 1.0,
+    "log_sha256": "3ad57a0ad728c2e203189716f049bde8048fc822266bd6c87e54111a88e8afac",
+    "time_utc": "2026-12-15T10:39:50.215+00:00",
+    "files": {
+      "constant/polyMesh/boundary": "9587de02906a575f12dce81b8f8d4326bd1ea8aed082f800f537c6d52e001dfd",
+      "constant/polyMesh/faces": "1e3cb0a789c3fe2d2d9c9cc858ca4abb802bd432c84ce2ff5aa3fe81445b944f",
+      "constant/polyMesh/neighbour": "6f814c4565cd0e437c59c3030f02e54f5cb276e1cfde5deb4048fbe1882d7ca4",
+      "constant/polyMesh/owner": "4c61d484997c5b89f6c6772d72945600d063bdef80cbf50470dea0e72e003204",
+      "constant/polyMesh/points": "55811f1f7a53cfc44de5cdf8973944a278900f5d5ae6177ad65a0754d3cbdb7d"
+    }
+  },
+  "s09-medium": {
+    "cells": 15899,
+    "geometry": "single-ply exposed sheet, round sleeve",
+    "passed": true,
+    "max_non_orthogonality": 53.49262130672,
+    "max_skewness": 1.081201082346,
+    "min_volume_m3": 6.222286979266e-12,
+    "max_aspect_ratio": 6.621259307649,
+    "small_edges": false,
+    "regions": 1.0,
+    "log_sha256": "5462596d1433f2139760467352aab2563f35dd00c20a7284ab4cfae510d5b876",
+    "time_utc": "2026-12-15T10:39:56.786+00:00",
+    "files": {
+      "constant/polyMesh/boundary": "49d7a6a7335621f6263832aed63f77de142635dc002faf0227d3d23d0b2a1d31",
+      "constant/polyMesh/faces": "e3ff8debeb81293f95343648b0e66063989381bd8af3bf2dcda02b5ad350c8fa",
+      "constant/polyMesh/neighbour": "7eaf6b8e2dc7c6299e8a77f0bc4200f1201471642c63c511db2dcea1db892db6",
+      "constant/polyMesh/owner": "e1d40d4df7431c05fdaf7c1433d55c4eae1d1b67c9cfefe9bbef80ef6ed3052c",
+      "constant/polyMesh/points": "bc36e29f454d328fd1e903b4d8ac0d11710fdf1298fbf88bd2f0ecdc7b7b1a07"
+    }
+  },
+  "s05-medium": {
+    "cells": 20188,
+    "geometry": "single-ply exposed sheet, round sleeve, diagonal rod",
+    "passed": true,
+    "max_non_orthogonality": 53.63288518893,
+    "max_skewness": 1.082211557932,
+    "min_volume_m3": 8.22489021632e-12,
+    "max_aspect_ratio": 6.122196112056,
+    "small_edges": false,
+    "regions": 1.0,
+    "log_sha256": "6944b15680239cb628c281c4456d9ee34e85059e6a8101fc07d2b85fc4310c9a",
+    "time_utc": "2026-12-15T10:40:06.099+00:00",
+    "files": {
+      "constant/polyMesh/boundary": "504def9d1743125ada78741823d4563a97075b4f391533f75367604fcbd9b2b3",
+      "constant/polyMesh/faces": "59ec7dfd9b2bda254abedad149ab047bd79a1cfe4a9b168fa8c08245bf45adbd",
+      "constant/polyMesh/neighbour": "cfdb42df4cb1dc5ea189b63d970d360b55b689c337665db2ea0ebb730fb49561",
+      "constant/polyMesh/owner": "bfdaef6079744cd9e950cd748870c9445531b82d365c223b00d182ac8d9cc2c6",
+      "constant/polyMesh/points": "7608d5e5566363bb82db32f019e8d5a12408aa155da2a0952fccc53186c5aa88"
+    }
+  },
+  "s11-medium": {
+    "cells": 12057,
+    "geometry": "single-ply exposed sheet, round sleeve",
+    "passed": true,
+    "max_non_orthogonality": 35.32408220579,
+    "max_skewness": 0.9601237640833,
+    "min_volume_m3": 4.841615538314e-12,
+    "max_aspect_ratio": 5.466752603157,
+    "small_edges": false,
+    "regions": 1.0,
+    "log_sha256": "edb5bbbf6eaab7382ee25c1a1148fd6821c88fdcf1bf5b5818001b572e2da989",
+    "time_utc": "2026-12-15T10:40:13.731+00:00",
+    "files": {
+      "constant/polyMesh/boundary": "a84bc3b6fcb57cef663a6e4c34589d568de43a981a30e91b38314a4f5c72d2f0",
+      "constant/polyMesh/faces": "ddb89983a09ec0ce0a8717225f084f922bca071b0ad184879f317db074abb737",
+      "constant/polyMesh/neighbour": "139d2d73b91143707d8876ff82f744504e08ee09d965b53c31aa45dd214d0ff0",
+      "constant/polyMesh/owner": "0c5955a811a55758c89133dea8242c9d7c7c260e2707c39a18745576ab463f06",
+      "constant/polyMesh/points": "618d881b90389fe2bea3894fdb7edcdd8d6245819460fc7b4e651d38c59dcbb8"
+    }
+  }
+}

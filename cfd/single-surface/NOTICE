@@ -1,0 +1,23 @@
+Bird3 single-surface OpenFOAM study
+
+The original Python tooling, teaching materials and comparison adapter in
+this distribution are offered under Apache-2.0 as stated in their headers.
+The OpenFOAM motion extension, its header-preparation utility and build
+script are under GPL-3.0-or-later. Preserve both licence texts. OpenFOAM,
+Ubuntu packages and MPI are separate works governed by upstream terms.
+
+Changes for this tutorial: an upper-only open-bottom fabric section;
+stepped cylindrical sleeve and explicit diagonal; load-dependent reduced
+membrane; restart and mesh checks; phase-aligned model observer, supervisor
+and monitor. No endorsement by the simulator authors or OpenCFD is implied.
+No flight authorization, equipment certification or hardware licence is given.
+
+Source attribution retained from the simulator:
+
+bird2 – Gazebo simulation of a flapping-wing robot
+Copyright 2024-2026 Chanu Kalubowila
+
+V4 engineering revision — modified simulator sources, controller interfaces,
+model imports, review and verification tools. Earlier work and third-party
+attribution remain with their respective owners. See the project guide for
+material changes and the separate hardware and dependency review boundary.

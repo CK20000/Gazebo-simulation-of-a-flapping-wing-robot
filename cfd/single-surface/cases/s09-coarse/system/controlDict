@@ -1,0 +1,65 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class dictionary;
+    object controlDict;
+}
+
+application pimpleFoam;
+startFrom startTime;
+startTime 0;
+stopAt endTime;
+endTime 0.001189545118306392;
+deltaT 1.262004489462564e-06;
+adjustTimeStep yes;
+maxCo 2;
+maxDeltaT 7.04915625663047e-05;
+writeControl adjustableRunTime;
+writeInterval 0.001189545118306392;
+purgeWrite 0;
+writeFormat ascii;
+writePrecision 13;
+writeCompression off;
+timeFormat general;
+timePrecision 12;
+runTimeModifiable false;
+functions
+{
+    foilLoads
+    {
+        type forces;
+        libs ("libforces.so");
+        patches (sleeve clothUpper clothLower hem);
+        rho rhoInf;
+        rhoInf 1.23;
+        CofR (0 0 0);
+        log yes;
+        writeControl timeStep;
+        writeInterval 1;
+    }
+    clothLoads
+    {
+        type forces;
+        libs ("libforces.so");
+        patches (clothUpper clothLower hem);
+        rho rhoInf;
+        rhoInf 1.23;
+        CofR (0 0 0);
+        log no;
+        writeControl timeStep;
+        writeInterval 1;
+    }
+    frameLoads
+    {
+        type forces;
+        libs ("libforces.so");
+        patches (sleeve);
+        rho rhoInf;
+        rhoInf 1.23;
+        CofR (0 0 0);
+        log no;
+        writeControl timeStep;
+        writeInterval 1;
+    }
+}

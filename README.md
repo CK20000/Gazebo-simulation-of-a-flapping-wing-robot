@@ -73,6 +73,8 @@ source install/setup.bash
 ros2 launch ornithopter_sim ornithopter.launch.py model:=bird3 panel:=true
 ```
 
+![bird3 flying in Gazebo Harmonic](docs/images/gazebo_flight.png)
+
 Click **Launch** in the panel. Keys (with the panel focused): **W/S** climb/descend or pitch, **A/D** bank,
 **Q/E** yaw, **↑/↓** manual flapping frequency, **H** help.
 
@@ -98,6 +100,17 @@ ros2 launch ornithopter_sim ornithopter.launch.py model:=mybird model_path:=$PWD
 
 What your model needs and how to correct the mapping: **[import guide](docs/bring_your_own_ornithopter.md)**.
 
+## CFD setup (v3.1)
+
+An OpenFOAM v2412 case set for checking the simulator's wake and dynamic-stall model against CFD. It models three
+bird3 wing sections as the real wing is built: a round leading-edge spar and a single flexible fabric sail with an
+open underside, with the sail shape coupled to the air loads. The meshes pass `checkMesh`; **the campaign has not
+been run yet**, so there are no CFD results in this release.
+
+![Single-surface section meshes](cfd/single-surface/sections.png)
+
+Setup, assumptions and run instructions: **[cfd/single-surface/README.md](cfd/single-surface/README.md)**.
+
 ## Documentation
 
 | document | content |
@@ -109,6 +122,7 @@ What your model needs and how to correct the mapping: **[import guide](docs/brin
 | [docs/ros2_gazebo.md](docs/ros2_gazebo.md) | ROS 2 / Gazebo build, launch, topics |
 | [ros2/gui/README.md](ros2/gui/README.md) | the flight lab panel |
 | [docs/wing_design.md](docs/wing_design.md) | wing sections, twist, jointed wings |
+| [cfd/single-surface/README.md](cfd/single-surface/README.md) | OpenFOAM single-surface flexible-sail setup (not run yet) |
 | [RELEASE_NOTES.md](RELEASE_NOTES.md) | what changed from v2 |
 
 ## Layout
@@ -120,6 +134,7 @@ What your model needs and how to correct the mapping: **[import guide](docs/brin
 | `ros2/` | Gazebo Harmonic system, chase camera, flight lab panel, launch, worlds, models, command tool |
 | `tools/` | importer, trim and tuning, studies (mechanism, wing, linkage loads, v2 vs v3), Gazebo model writer |
 | `results/` | study results (tables, plots) referenced by the docs |
+| `cfd/` | OpenFOAM setup for the single-surface flexible-sail sections (Apache-2.0, OpenFOAM extension GPL-3.0) |
 | `legacy_v2/` | v2's ROS 1 / Gazebo Classic sources, for reference |
 
 ## Verified
@@ -132,4 +147,5 @@ What your model needs and how to correct the mapping: **[import guide](docs/brin
 
 ## License
 
-Apache-2.0 (`LICENSE`, `NOTICE`). Earlier versions: tags `v1` and `v2` of this repository.
+Apache-2.0 (`LICENSE`, `NOTICE`). In `cfd/single-surface/` the OpenFOAM motion extension and its build script are
+GPL-3.0-or-later; the rest of that folder is Apache-2.0 (see its `NOTICE`). Earlier versions: tags `v1`, `v2` and `v3` of this repository.

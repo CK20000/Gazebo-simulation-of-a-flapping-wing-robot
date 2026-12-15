@@ -1,0 +1,59 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class dictionary;
+    object fvSolution;
+}
+
+solvers
+{
+    p
+    {
+        solver                  GAMG;
+        tolerance               1e-05;
+        relTol                  0.06;
+        smoother                GaussSeidel;
+        cacheAgglomeration      true;
+        agglomerator            faceAreaPair;
+        nCellsInCoarsestLevel   20;
+        mergeLevels             1;
+        maxIter                 200;
+    }
+    pFinal
+    {
+        $p;
+        tolerance               1e-06;
+        relTol                  0;
+    }
+    "pcorr.*"
+    {
+        $p;
+        tolerance               1e-05;
+        relTol                  0.05;
+    }
+    U
+    {
+        solver                  smoothSolver;
+        smoother                symGaussSeidel;
+        tolerance               1.5e-06;
+        relTol                  0.05;
+        maxIter                 80;
+    }
+    UFinal
+    {
+        $U;
+        tolerance               3e-07;
+        relTol                  0;
+    }
+}
+PIMPLE
+{
+    momentumPredictor           yes;
+    nOuterCorrectors            4;
+    nCorrectors                 2;
+    nNonOrthogonalCorrectors    1;
+    correctPhi                  yes;
+    checkMeshCourantNo          yes;
+    moveMeshOuterCorrectors     yes;
+}

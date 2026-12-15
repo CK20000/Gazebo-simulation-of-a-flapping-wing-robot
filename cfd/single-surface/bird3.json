@@ -1,0 +1,116 @@
+{
+  "source": "bird3 A3, archived assisted level flight, left wing, not a flight test",
+  "airframe_sha256": "d1893f566d2b461b5f1301b47e22a584be07c65f3cc5d0bdfc970105aaa00106",
+  "histories_sha256": "42492c437bfdd0cd317a83fcdedb24002de9523436a67e04b43e7c9e79af1825",
+  "core_sha256": "a7d5c3e5d218a701be462c21599751174a76acb252e1d2588decf7db319fcd5b",
+  "complete_beats": 32,
+  "interval_s": [
+    25.12232721549671,
+    29.99470402007969
+  ],
+  "frequency_hz": 6.567636552637031,
+  "speed_mps": 9.508682496930186,
+  "alpha_deg": 3.544138208828747,
+  "elevator_deg": 9.421177137880905,
+  "beta_fit_rms_deg": 0.002751876645573196,
+  "beta_mean_cos_sin_rad": [
+    0.09154844018140129,
+    0.10047776877969497,
+    -0.3290648048772042,
+    0.021760883902547414,
+    0.009191292364046462,
+    0.0004464688511476994,
+    0.0062527524637384525,
+    -0.0011048473355310812,
+    -0.00019071964700917806,
+    -3.4225705303592147e-05,
+    -0.0004813362789102542,
+    0.00015205135211844578,
+    1.3279170201897355e-05
+  ],
+  "rho_kg_m3": 1.23,
+  "assumed_nu_m2_s": 1.46e-05,
+  "span_m": 0.550101271237089,
+  "root_normal_m": 9.352522094427938e-05,
+  "camber": 0.04,
+  "gain_s": 0.032,
+  "exponent": 1,
+  "limit_rad": 0.6,
+  "sections": [
+    {
+      "name": "s05",
+      "strip_index": 4,
+      "eta": 0.375,
+      "radius_m": 0.20628797671390836,
+      "chord_m": 0.15780550000000002,
+      "run_m": 0.15580549999999999,
+      "rise_m": 0.00631222,
+      "spar_radius_m": 0.0025,
+      "sleeve_radius_m": 0.0026000000000000003,
+      "supports_m": [
+        0.135,
+        0.24
+      ],
+      "outboard_is_sail_end": false,
+      "diagonal_mm": {
+        "rod_OD_mm": 2.0,
+        "center_xi_z_mm": [
+          62.211733,
+          0.0
+        ],
+        "oblique_cut_axes_mm": [
+          2.205877,
+          2.0
+        ]
+      }
+    },
+    {
+      "name": "s09",
+      "strip_index": 8,
+      "eta": 0.7083333333333334,
+      "radius_m": 0.38965506712627135,
+      "chord_m": 0.11934091666666667,
+      "run_m": 0.11740216669999999,
+      "rise_m": 0.0047760866999999995,
+      "spar_radius_m": 0.0025,
+      "sleeve_radius_m": 0.0026000000000000003,
+      "supports_m": [
+        0.3435,
+        0.445
+      ],
+      "outboard_is_sail_end": false,
+      "diagonal_mm": null
+    },
+    {
+      "name": "s11",
+      "strip_index": 10,
+      "eta": 0.875,
+      "radius_m": 0.48133861233245284,
+      "chord_m": 0.076802375,
+      "run_m": 0.0763385,
+      "rise_m": 0.00313354,
+      "spar_radius_m": 0.0015,
+      "sleeve_radius_m": 0.0016,
+      "supports_m": [
+        0.445,
+        0.5415
+      ],
+      "outboard_is_sail_end": true,
+      "diagonal_mm": null
+    }
+  ],
+  "fabric": {
+    "thickness_m": 0.0001,
+    "E_Pa": 1500000000.0,
+    "G_Pa": 500000000.0,
+    "effective_kg_m2": 0.05,
+    "chord_pretension_N_m": 18.0,
+    "span_pretension_N_m": 18.0,
+    "leech_pretension_N": 4.5,
+    "leech_diameter_m": 0.0004,
+    "sleeve": "free rotation on concentric main spar",
+    "hem": "no slip between hem and prestressed leech line",
+    "permeability": "airtight",
+    "status": "E and G: owner-authorized modal estimates. Pretensions: engineering estimates. Not measured."
+  }
+}

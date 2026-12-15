@@ -1,0 +1,78 @@
+{
+  "name": "s05",
+  "strip_index": 4,
+  "eta": 0.375,
+  "radius_m": 0.20628797671390836,
+  "chord_m": 0.15780550000000002,
+  "run_m": 0.15580549999999999,
+  "rise_m": 0.00631222,
+  "spar_radius_m": 0.0025,
+  "sleeve_radius_m": 0.0026000000000000003,
+  "supports_m": [
+    0.135,
+    0.24
+  ],
+  "outboard_is_sail_end": false,
+  "diagonal_mm": {
+    "rod_OD_mm": 2.0,
+    "center_xi_z_mm": [
+      62.211733,
+      0.0
+    ],
+    "oblique_cut_axes_mm": [
+      2.205877,
+      2.0
+    ]
+  },
+  "Re": 102775.50655954222,
+  "Re75_min": 102527.97830915789,
+  "Re75_max": 110156.25786081552,
+  "k": 0.3424213013378844,
+  "h_semi_m": 0.07022437700045522,
+  "h_semi_c": 0.44500589016514136,
+  "pitch_min_deg": -10.273729784436526,
+  "pitch_max_deg": 9.416684538555378,
+  "alpha75_min_deg": -4.65222848998492,
+  "alpha75_max_deg": 13.909866658712255,
+  "cells": 20188,
+  "points": 21212,
+  "patch_sizes": {
+    "sleeve": 198,
+    "clothUpper": 335,
+    "clothLower": 330,
+    "hem": 1,
+    "diagonal": 53,
+    "freestream": 79,
+    "exit": 30,
+    "sides": 40376
+  },
+  "sleeve_join_m": 0.0004137382143549117,
+  "n_boundary": 1026,
+  "n_plane": 10606,
+  "n_sleeve": 198,
+  "outer_radius_c": 16.0,
+  "grid": "medium",
+  "span_m": 0.01578055,
+  "dt0_s": 8.834031426237948e-07,
+  "alpha_deg": 3.544138208828747,
+  "density": 1.23,
+  "speed_mps": 9.508682496930186,
+  "frequency_hz": 6.567636552637031,
+  "mode": "single-surface",
+  "snapshot_sha256": "034730b9483fdfbc22c61c67eb401b963b662f29c4c2998d32ee865ecf30915a",
+  "material": {
+    "thickness_m": 0.0001,
+    "E_Pa": 1500000000.0,
+    "G_Pa": 500000000.0,
+    "effective_kg_m2": 0.05,
+    "chord_pretension_N_m": 18.0,
+    "span_pretension_N_m": 18.0,
+    "leech_pretension_N": 4.5,
+    "leech_diameter_m": 0.0004,
+    "sleeve": "free rotation on concentric main spar",
+    "hem": "no slip between hem and prestressed leech line",
+    "permeability": "airtight",
+    "status": "E and G: owner-authorized modal estimates. Pretensions: engineering estimates. Not measured."
+  },
+  "solver_horizon_s": 2.740711952577927
+}

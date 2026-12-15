@@ -1,0 +1,40 @@
+FoamFile
+{
+    version 2.0;
+    format ascii;
+    class dictionary;
+    object dynamicMeshDict;
+}
+
+dynamicFvMesh dynamicMotionSolverFvMesh;
+motionSolverLibs ("libsingleSail.so");
+motionSolver singleSail;
+singleSailCoeffs
+{
+    frequency 6.5676365526370306;
+    flapCoefficients (0.091548440181401292 0.10047776877969497 -0.32906480487720419 0.021760883902547414 0.0091912923640464616 0.00044646885114769941 0.0062527524637384525 -0.0011048473355310812 -0.00019071964700917806 -3.4225705303592147e-05 -0.00048133627891025417 0.00015205135211844578 1.3279170201897355e-05);
+    hingeRadius 0.38965506712627135;
+    hingeOffset 9.3525220944279375e-05;
+    gain 0.022666666666666668;
+    twistLimit 0.6;
+    spar 0.0025000000000000001;
+    sleeve 0.0026000000000000003;
+    diagonalX -1;
+    clothRun 0.11740216669999999;
+    clothRise 0.0047760866999999995;
+    clothJoin 0.00041306021053324696;
+    bay 0.10149999999999998;
+    positionInBay 0.45472972538198353;
+    tipBay false;
+    depth 0.011934091666666667;
+    airDensity 1.23;
+    nu 1.46e-05;
+    thickness 0.0001;
+    modulus 1500000000;
+    shear 500000000;
+    arealMass 0.05;
+    chordTension 18.0;
+    spanTension 18.0;
+    lineTension 4.5;
+    lineDiameter 0.0004;
+}
