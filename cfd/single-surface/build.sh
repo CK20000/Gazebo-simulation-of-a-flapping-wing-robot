@@ -4,14 +4,9 @@
 set -euo pipefail
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 cd "$here"
-: "${FOAM_LIBBIN:?Use the private launcher to set the v2412 environment}"
+: "${FOAM_LIBBIN:?Use bash foam.sh to set the v2412 environment}"
 mkdir -p .local
 sdk=$here/.local/headers.deb
-if [[ -s "$here/.assembly/headers.deb" ]]; then
-    sdk=$here/.assembly/headers.deb
-elif [[ -s "$here/../headers.deb" ]]; then
-    sdk=$here/../headers.deb
-fi
 if [[ ! -s $sdk ]]; then
     curl -q -fsSL --max-time 300 --connect-timeout 40 --retry 2 \
         https://dl.openfoam.com/repos/deb/dists/noble/main/pool/2412_260127/binary-all/openfoam2412-source_2412.260127-1_all.deb \

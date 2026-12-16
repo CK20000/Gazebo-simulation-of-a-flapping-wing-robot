@@ -12,8 +12,7 @@ from threading import Thread
 import time
 
 HERE = Path(__file__).resolve().parent
-if (HERE/'live/cases').is_dir():
-    HERE = HERE/'live'
+HERE = HERE / 'work'
 PROGRESS = HERE / 'progress.json'
 CASE = re.compile(r's(?:05|09|11)(?:[-_][A-Za-z0-9]+)*')
 NUMBER = re.compile(r'(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][-+]?\d+)?')
@@ -156,15 +155,15 @@ HTML = """<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>bird3 · sail monitor</title>
 <style>
-:root{color-scheme:light;font:16px/1.5 system-ui,sans-serif;color:#183141;background:#f1f5f8}
+:root{color-scheme:dark;font:16px/1.5 system-ui,sans-serif;color:#dbe6ee;background:#0f1419}
 body{max-width:1120px;margin:32px auto;padding:0 20px}header,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-h1{font-size:clamp(23px,3vw,32px);margin:0}h2{font-size:17px;margin:0}small,footer{color:#536a7b}
-#stage{border:1px solid #94bfb5;border-radius:20px;background:#e4f4ef;color:#11635b;padding:5px 14px;font-size:14px;font-weight:650}
-#stage.hold{background:#fff3d7;border-color:#efd192;color:#80521b}section,article{background:white;border:1px solid #dce6eb;border-radius:14px;padding:18px}
+h1{font-size:clamp(23px,3vw,32px);margin:0}h2{font-size:17px;margin:0}small,footer{color:#8fa3b3}
+#stage{border:1px solid #2f7a6f;border-radius:20px;background:#123a35;color:#7fe0cf;padding:5px 14px;font-size:14px;font-weight:650}
+#stage.hold{background:#3a2c10;border-color:#8a6a2a;color:#f0c870}section,article{background:#182029;border:1px solid #2a3642;border-radius:14px;padding:18px}
 #stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(134px,1fr));gap:10px;margin:22px 0 14px}
-strong{display:block;font-size:22px;font-variant-numeric:tabular-nums}button{border-radius:6px;color:#19534d;background:#edf7f5;border:1px solid #a0c2bb;padding:6px 12px;cursor:pointer}
-canvas{display:block;width:100%;height:min(49vh,490px);min-height:200px;background:#f7fafb;margin:16px 0}
-footer{font-size:14px;margin:14px 0}#note{font-size:14px}#caption{font-size:14px;color:#32566b}
+strong{display:block;font-size:22px;font-variant-numeric:tabular-nums}button{border-radius:6px;color:#9fe3d6;background:#15302c;border:1px solid #2f6b62;padding:6px 12px;cursor:pointer}
+canvas{display:block;width:100%;height:min(49vh,490px);min-height:200px;background:#0b1015;margin:16px 0}
+footer{font-size:14px;margin:14px 0}#note{font-size:14px}#caption{font-size:14px;color:#9db4c6}
 </style></head><body><header><div><small>bird3 &nbsp; / &nbsp; CFD &nbsp; / &nbsp; Read only</small>
 <h1>Single-surface sail</h1></div><div id="stage" class="hold">Waiting</div></header>
 <div id="stats"></div><section><div class="row"><h2>Current case mesh</h2>
@@ -180,7 +179,7 @@ function draw(){
  const w=view.clientWidth,h=view.clientHeight;
  view.width=w*ratio;view.height=h*ratio;ctx.scale(ratio,ratio);
  if(!latest.mesh){
-  ctx.fillStyle='#405c72';ctx.font='16px system-ui';ctx.textAlign='center';
+  ctx.fillStyle='#8fa3b3';ctx.font='16px system-ui';ctx.textAlign='center';
   ctx.fillText('No mesh available',w/2,h/2);el('caption').textContent=latest.message||'Waiting for mesh';return;
  }
  const [inner,wall]=latest.mesh;
@@ -190,7 +189,7 @@ function draw(){
  }
  const s=.84*Math.min(w/Math.max(x1-x0,1e-8),h/Math.max(y1-y0,1e-8));
  const x=a=>w/2+s*(a-(x0+x1)/2), y=b=>h/2-s*(b-(y0+y1)/2);
- for(const [lines,col,width] of [[inner,'#628ca8',.62],[wall,'#bc4b12',2.3]]){
+ for(const [lines,col,width] of [[inner,'#4f7590',.62],[wall,'#ff8a4c',2.3]]){
    ctx.beginPath();ctx.lineWidth=width;ctx.strokeStyle=col;
    for(const [a,b,c,d] of lines){ctx.moveTo(x(a),y(b));ctx.lineTo(x(c),y(d))}ctx.stroke();
  }

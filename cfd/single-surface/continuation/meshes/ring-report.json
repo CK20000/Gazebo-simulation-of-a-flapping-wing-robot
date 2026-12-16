@@ -1,0 +1,62 @@
+{
+  "s09-coarse-check": {
+    "target_cells": [
+      4611,
+      5622
+    ],
+    "source_sha256": "48e971462d89e914c419663c7fe87965165c657c46f2e2356335d5950f1aecba",
+    "ring_sha256": "68324ea4814eb1dcb9f3d995c68f778b1fae129020fc5466f22f0ffeb5fb0d96",
+    "interior_vertices_per_plane": 4,
+    "boundary_changed": false
+  },
+  "s09-medium": {
+    "target_cells": [
+      8874,
+      15861
+    ],
+    "source_sha256": "bc36e29f454d328fd1e903b4d8ac0d11710fdf1298fbf88bd2f0ecdc7b7b1a07",
+    "ring_sha256": "eea8e31f82f1046987529e7c3a62036214f2d497c4a050e50854418746c8a06c",
+    "interior_vertices_per_plane": 6,
+    "boundary_changed": false
+  },
+  "s05-coarse": {
+    "target_cells": [
+      4967,
+      7194
+    ],
+    "source_sha256": "53b79c74e4e0cb7806cc31247db86e2e003ef1f9332d07d56e256b6c5cfa6bad",
+    "ring_sha256": "eccb847c3b63ebf7e6afcb6e7ae38674c1c01a7bbe8251b68fc98dfd1e52f80b",
+    "interior_vertices_per_plane": 4,
+    "boundary_changed": false
+  },
+  "s11-coarse": {
+    "target_cells": [
+      5158,
+      3345
+    ],
+    "source_sha256": "55811f1f7a53cfc44de5cdf8973944a278900f5d5ae6177ad65a0754d3cbdb7d",
+    "ring_sha256": "7d5dd98bad8bbb842273e0a1625861b765cb86799b5eec601a2ab573b70793c7",
+    "interior_vertices_per_plane": 6,
+    "boundary_changed": false
+  },
+  "s05-medium": {
+    "target_cells": [
+      10437,
+      10043
+    ],
+    "source_sha256": "7608d5e5566363bb82db32f019e8d5a12408aa155da2a0952fccc53186c5aa88",
+    "ring_sha256": "766790cdfaa247efb13dd00628525445845b431ca13ae5a28e58adcca1d323a8",
+    "interior_vertices_per_plane": 6,
+    "boundary_changed": false
+  },
+  "s11-medium": {
+    "target_cells": [
+      5760,
+      11130
+    ],
+    "source_sha256": "618d881b90389fe2bea3894fdb7edcdd8d6245819460fc7b4e651d38c59dcbb8",
+    "ring_sha256": "ec43c8ba4a4687ca3bf4007f578cd3ab3f67062b87528f128adeed94de25d066",
+    "interior_vertices_per_plane": 4,
+    "boundary_changed": false
+  }
+}

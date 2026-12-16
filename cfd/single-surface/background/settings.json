@@ -1,0 +1,8 @@
+{
+  "sample_seconds": 2,
+  "pause_above_percent": 30,
+  "pause_after_seconds": 20,
+  "resume_below_percent": 10,
+  "resume_after_seconds": 300,
+  "game_executables": []
+}

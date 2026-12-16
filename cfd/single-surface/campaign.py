@@ -60,11 +60,14 @@ def safer(folder, state, reason, repair):
     target=max(2.,co-1.0)
     # Once a ceiling is shown to be unsafe, do not oscillate back into it.
     state['ceiling']=min(state['ceiling'],max(2.,co-0.5))
+    # A retry of the s09-coarse startup must keep the original deltaT
+    # and maxDeltaT. Leave OpenFOAM's normal Courant control in place.
+    keep_start_dt = folder.name == 's09-coarse' and state['t'] == 0.0
     step_limit=cfg['step_limit']
-    if repair or co<=2.0:
+    if not keep_start_dt and (repair or co<=2.0):
         step_limit=min(65536,step_limit*2)
     new=settings(target,min(8,cfg['outer']+1),min(3,cfg['level']+1),step_limit)
-    if repair:
+    if repair and not keep_start_dt:
         state['dt']=min(state['dt']*0.25,PERIOD/step_limit*0.25)
     change(folder,state,new,reason,repair)
 
@@ -215,93 +218,3 @@ def finish_segment(folder,state,tag,result):
     adjust(folder,state,result,folder/'history'/tag)
     save(folder,state)
     return False
-
-
-def run_case(section,level):
-    folder=MESHES/f'{section}-{level}'
-    if not folder.exists() or not CHECK.is_file() or folder.name not in read_json(CHECK):
-        initialize(section,level)
-    audit = read_json(CHECK).get(folder.name,{})
-    if not audit.get('passed') or audit.get('regions')!=1:
-        raise RuntimeError('Required serial mesh check not passed')
-    if (folder/'accepted.json').exists():
-        return folder
-    atomic(PROGRESS,dict(stage='partitioning',case=folder.name,utc=now(),ranks=RANKS))
-    decompose(folder)
-    state=read_json(folder/'state.json') if (folder/'state.json').exists() else blank(folder)
-    if state['t']>0:
-        valid_checkpoint(folder,state['t'])
-    while True:
-        if STOP.exists():
-            raise InterruptedError('Stopped by local marker')
-        endpoint,spacing=epochs(folder,state)
-        tag=f"{state['attempts']+1:04d}"
-        result=solve(folder,state['cfg'],state['t'],endpoint,state['dt'],spacing,tag,state['reason'])
-        state['attempts']+=1
-        if finish_segment(folder,state,tag,result):
-            return folder
-
-
-def run_all():
-    outcome=dict(protocol='matched-phase two-beat tests',station='s09',thresholds=TOL,
-                 comparisons=[],selected=None,ranks=RANKS)
-    prior=None
-    for label in LEVELS:
-        folder=run_case('s09',label)
-        if prior is not None:
-            comparison=compare_grids(prior,folder)
-            outcome['comparisons'].append(comparison)
-            if comparison['assessment']['agrees']:
-                outcome['selected']=prior.name.split('-')[1]
-                atomic(MESH_REPORT,outcome)
-                break
-            atomic(MESH_REPORT,outcome)
-        prior=folder
-    if not outcome['selected']:
-        raise RuntimeError('No adjacent mesh pair agreed. Retain all grid evidence, no selection.')
-    chosen=outcome['selected']
-    event('coarsest_agreeing_grid',case='s09',selected=chosen)
-    for section in ('s05','s11'):
-        run_case(section,chosen)
-    atomic(PROGRESS,dict(stage='building reference',utc=now(),grid=chosen))
-    source=ROOT/'reference'
-    if not source.is_dir():
-        event('CFD_complete_without_reference',selected=chosen,
-              reason='Add a matching bird3 source for the optional reference analysis')
-        atomic(PROGRESS,dict(stage='CFD complete; reference not supplied',utc=now(),grid=chosen))
-        return
-    subprocess.run([sys.executable,'-B','-u','model.py',str(source)],cwd=ROOT,check=True)
-    atomic(PROGRESS,dict(stage='analysing',utc=now(),grid=chosen))
-    subprocess.run([sys.executable,'-B','-u','release.py'],cwd=ROOT,check=True)
-    atomic(PROGRESS,dict(stage='complete',utc=now(),grid=chosen,ranks=RANKS))
-    event('release_complete',selected=chosen)
-
-
-def main():
-    from launch_support import verify_inputs, start_viewer
-    os.chdir(ROOT)
-    if STOP.exists() or LOCK.exists() or (ROOT/'changes.jsonl').exists():
-        raise SystemExit('Existing or stopped study: preserve it; start in a fresh extraction.')
-    verify_inputs()
-    with LOCK.open('x') as handle:
-        print(os.getpid(),file=handle)
-    server = None
-    try:
-        server = start_viewer()
-        event('supervisor_start',ranks=RANKS,order=['s09-coarse','s09-medium','s05','s11'],
-              agreement=TOL,mpi=MPI)
-        run_all()
-    except BaseException as problem:
-        atomic(ROOT/'error.log',traceback.format_exc())
-        event('campaign_stopped',reason=str(problem))
-        atomic(PROGRESS,dict(stage='stopped',utc=now(),error=str(problem)))
-        raise
-    finally:
-        if server is not None:
-            server.shutdown()
-            server.server_close()
-        LOCK.unlink(missing_ok=True)
-
-
-if __name__=='__main__':
-    main()

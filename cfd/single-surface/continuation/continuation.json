@@ -1,0 +1,89 @@
+{
+  "purpose": "Local single-surface reference, independent candidate checks and matched-phase continuation.",
+  "reference_case": "s09-coarse",
+  "reference_pair": "Locally accepted two-beat pair. The documented reference example is beats 2 and 3.",
+  "ranks": {
+    "count": 6,
+    "placement": [
+      "--map-by",
+      "core",
+      "--bind-to",
+      "core"
+    ],
+    "reason": "At most one MPI rank per available physical core, up to six for these small grids."
+  },
+  "base_numerics": {
+    "maxCo": 2.0,
+    "outer": 5,
+    "level": 2,
+    "nNonOrthogonalCorrectors": 1,
+    "finalOnLastPimpleIterOnly": false,
+    "step_limit": {
+      "coarse": 2160,
+      "medium": 4320
+    }
+  },
+  "improvements": {
+    "R": {
+      "name": "Up to six MPI ranks, one per available physical core",
+      "always_in_checks": true
+    },
+    "C": {
+      "name": "Courant target 2.5 with an 8 microsecond time-step limit",
+      "maxCo": 2.5,
+      "max_dt_s": 8e-06
+    },
+    "L": {
+      "name": "Strict pressure convergence only in the last coupling sweep (finalOnLastPimpleIterOnly yes)"
+    },
+    "N": {
+      "name": "No extra nonorthogonal pressure correction (nNonOrthogonalCorrectors 0)",
+      "nNonOrthogonalCorrectors": 0
+    },
+    "M": {
+      "name": "Local enlargement of the two limiting cells near the sleeve (RING)",
+      "report": "meshes/ring-report.json"
+    }
+  },
+  "check": {
+    "order": [
+      [
+        "C",
+        "L",
+        "N",
+        "M"
+      ],
+      [
+        "L",
+        "N",
+        "M"
+      ],
+      [
+        "C",
+        "L",
+        "M"
+      ],
+      [
+        "C",
+        "N",
+        "M"
+      ],
+      [
+        "C",
+        "L",
+        "N"
+      ]
+    ],
+    "max_extra_beats": 3,
+    "rule": "Compare clean repeatable candidate and reference pairs using the same force, phase and shape gates. Drop one change per fallback, then revert to baseline."
+  },
+  "medium": {
+    "start": "local accepted coarse flow, sail state and phase",
+    "case_prefix": "s09-medium-w",
+    "reason": "A matched-phase warmed field can shorten the startup transient. Require two fresh matching beats."
+  },
+  "stations": [
+    "s05",
+    "s11"
+  ]
+}

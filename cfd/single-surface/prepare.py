@@ -191,12 +191,12 @@ def check(folder):
     result = dict(cells=meta['cells'],
                   geometry='single-ply exposed sheet, round sleeve'+(', diagonal rod' if meta['diagonal_mm'] else ''),
                   passed='Mesh OK.' in log and 'Failed ' not in log,
-                  max_non_orthogonality=report(r'non-orthogonality Max:\s*([0-9.eE+\-]+)'),
+                  max_non_orthogonality=report(r'non-orthogonality Max[:]\s*([0-9.eE+\-]+)'),
                   max_skewness=report(r'Max skewness =\s*([0-9.eE+\-]+)'),
                   min_volume_m3=report(r'Min volume =\s*([0-9.eE+\-]+)'),
                   max_aspect_ratio=report(r'Max aspect ratio =\s*([0-9.eE+\-]+)'),
                   small_edges='Edges too small' in log,
-                  regions=report(r'Number of regions:\s*(\d+)'),
+                  regions=report(r'Number of regions[:]\s*(\d+)'),
                   log_sha256=sha(folder/'checkMesh.log'),time_utc=now(),
                   files={str(p.relative_to(folder)):sha(p) for p in sorted((folder/'constant/polyMesh').glob('*')) if p.is_file()})
     manifest = json.loads(CHECK.read_bytes()) if CHECK.is_file() else {}

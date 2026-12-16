@@ -1,17 +1,10 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Ubuntu 24.04, amd64. Private OpenFOAM v2412 prefix; no root or apt changes.
+# Ubuntu 24.04, amd64. Package-local OpenFOAM v2412 prefix; no root or apt changes.
 set -euo pipefail
 here=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
 prefix=$here/.wsl-openfoam/2412
-if [[ ! -d $prefix && ${1:-} != install ]]; then
-    for parent in "$here/.." "$here/../.." "$here/../../.."; do
-        if [[ -x $parent/.wsl-openfoam/2412/usr/bin/mpirun.openmpi ]]; then
-            prefix=$(cd "$parent/.wsl-openfoam/2412" && pwd -P)
-            break
-        fi
-    done
-fi
+cd "$here"
 export HOME=$here/.runtime/home TMPDIR=$here/.runtime/tmp
 export XDG_CACHE_HOME=$HOME/.cache XDG_CONFIG_HOME=$HOME/.config
 export MPLCONFIGDIR=$XDG_CACHE_HOME/mpl PYTHONDONTWRITEBYTECODE=1
@@ -20,7 +13,8 @@ export NUMEXPR_NUM_THREADS=1 LC_ALL=C LANG=C
 mkdir -p "$HOME" "$TMPDIR" "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME"
 if [[ ${1:-} == install ]]; then
     [[ $(dpkg --print-architecture) == amd64 ]]
-    grep -q '^VERSION_CODENAME=noble$' /etc/os-release
+    [[ $(lsb_release -cs) == noble ]]
+    mkdir -p "$prefix"
     echo 'Checking the base system (no changes to dpkg or apt)...'
     for pkg in libc6 libgmp10 libmpfr6 libgomp1 libfftw3-double3 libopenmpi3t64 libboost-system1.83.0 libstdc++6 libreadline8t64 zlib1g libgcc-s1; do
         dpkg-query -W -f='${Status}\n' "$pkg" | grep -q 'install ok installed' || {
@@ -50,6 +44,7 @@ PACKAGES
     echo "Runtime packages installed. No solver invoked."
     exit 0
 fi
+export BIRD3_ENV=1
 export WM_PROJECT=OpenFOAM WM_PROJECT_VERSION=v2412
 export WM_PROJECT_DIR=$prefix/usr/lib/openfoam/openfoam2412
 export FOAM_ETC=$WM_PROJECT_DIR/etc WM_OPTIONS=linux64GccDPInt32Opt

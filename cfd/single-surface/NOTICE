@@ -21,3 +21,8 @@ V4 engineering revision — modified simulator sources, controller interfaces,
 model imports, review and verification tools. Earlier work and third-party
 attribution remain with their respective owners. See the project guide for
 material changes and the separate hardware and dependency review boundary.
+
+Public setup revision 2: changes to supervision, continuation, native field
+transfer, MPI controls, local mesh alternatives, packaging and monitoring.
+Includes the illustrated guide and optional Windows GPU watcher. The simulator
+and its comparison adapter are not part of this setup-only revision.

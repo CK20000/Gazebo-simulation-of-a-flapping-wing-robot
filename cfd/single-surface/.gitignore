@@ -1,0 +1,17 @@
+# Local runs, package cache, binaries and private watcher preferences
+work/
+.staging-*/
+.local/
+.runtime/
+.wsl-openfoam/
+.ipc/
+__pycache__/
+*.py[cod]
+*.log
+*.bak
+*.pyz
+*.zip
+background/settings.local.json
+background/status*.json
+background/watcher.off
+background/*.tmp

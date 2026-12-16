@@ -10,102 +10,18 @@ import math
 from pathlib import Path
 import re
 import subprocess
-import zipfile
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent / 'work'
 SNAPSHOT = ROOT / 'bird3.json'
 # All folders are relative to this script, never the source simulator.
 GRIDS = {'coarse': 1.0, 'medium': 0.70}
-MOCK_STEPS = 96  # retained interface constant; no case is run at setup
-CYCLES = 6  # reference trajectories only
 MAX_BEATS = 18
 
 
 def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def core_fingerprint(directory):
-    digest = hashlib.sha256()
-    sources = list(directory.glob('src/*.cpp')) + list(directory.glob('include/ornithopter/*.hpp'))
-    for path in sorted(sources, key=lambda p: p.as_posix()):
-        digest.update(path.relative_to(directory).as_posix().encode() + b'\0')
-        digest.update(path.read_bytes())
-    return digest.hexdigest()
-
-
-def snapshot(v4):
-    """Read archived data, not any running process. No simulator outputs/writes."""
-    model = v4 / 'ornithopter-v3'
-    air_path = model / 'airframes/bird3/airframe.json'
-    archive = v4 / 'verification/flight_histories.zip'
-    audit = json.loads((v4 / 'verification/engineering_checks.json').read_bytes())
-    air = json.loads(air_path.read_bytes())
-    if sha(air_path) != audit['airframe_sha256']:
-        raise ValueError('Current airframe does not match the archived run; do not mix them.')
-    wing = next(s for s in air['surfaces'] if s['name'] == 'left_wing')
-    plan = wing['planform']
-    twist = wing['twist']
-    if (wing['membrane']['enabled'] or wing['unsteady']['enabled'] or
-            not air['aero']['wake']['enabled'] or not air['aero']['dynamic_stall'] or
-            not air['aero']['pitch_rate_effects'] or twist['up_sign'] != -1 or
-            twist['incidence'] or twist['washout'] or wing['strips'] != 12):
-        raise ValueError('The model assumptions have changed. Review the adapter first.')
-
-    def read(kind, fields):
-        with zipfile.ZipFile(archive) as data:
-            with data.open('level/flight_' + kind + '.csv') as f:
-                r = csv.DictReader(io.TextIOWrapper(f, encoding='utf-8'))
-                return np.array([[float(row[k]) for k in fields] for row in r]).T
-
-    t, crank, beta = read('linkage', ['time_s', 'crank_deg', 'w0_angle_deg'])
-    th, speed, aoa, elevator = read('history', ['time_s', 'airspeed_mps',
-                                              'angle_of_attack_deg', 'elevator_command_deg'])
-    # Find complete crank revolutions in the final 5 s, retaining rate ripple
-    # *within* each beat by fitting in normalized elapsed time, not crank angle.
-    mask = t >= 25.0
-    turns = np.unwrap(np.deg2rad(crank[mask])) / (2 * np.pi)
-    if not np.all(np.diff(turns) > 0):
-        raise ValueError('Crank reversal: split data into forward cycles first.')
-    zero = np.interp(np.arange(np.ceil(turns[0]), np.floor(turns[-1]) + 1), turns, t[mask])
-    n = len(zero) - 1
-    if n < 12:
-        raise ValueError('Not enough complete cycles for the fit.')
-    selected = (t >= zero[0]) & (t < zero[-1])
-    history = (th >= zero[0]) & (th < zero[-1])
-    phase = np.interp(t[selected], zero, np.arange(n + 1)) * (2 * np.pi)
-    basis = [np.ones_like(phase)]
-    for harmonic in range(1, 7):
-        basis.extend([np.cos(harmonic * phase), np.sin(harmonic * phase)])
-    measured = np.deg2rad(beta[selected])
-    coefs = np.linalg.lstsq(np.stack(basis, axis=1), measured, rcond=None)[0]
-    fit = np.dot(coefs, np.stack(basis))
-    # Reproduce the eight midpoint samples per strip from buildSurfaceGeometry.
-    stations = np.asarray(plan['stations'])
-    sections = []
-    for index in (4, 8, 10):
-        eta = (index + 0.5) / wing['strips']
-        sub = (index + (np.arange(8) + 0.5) / 8) / wing['strips']
-        chord = np.interp(sub, stations[:, 0], stations[:, 1]).mean()
-        sections.append(dict(name=f's{index+1:02d}', strip_index=index, eta=eta,
-                             radius_m=eta * plan['span_length'], chord_m=float(chord)))
-    return dict(
-        source='bird3 A3, archived assisted level flight, left wing, not a flight test',
-        airframe_sha256=sha(air_path), histories_sha256=sha(archive),
-        core_sha256=core_fingerprint(model / 'core'), complete_beats=n,
-        interval_s=[float(zero[0]), float(zero[-1])],
-        frequency_hz=float(n / (zero[-1] - zero[0])),
-        speed_mps=float(speed[history].mean()), alpha_deg=float(aoa[history].mean()),
-        elevator_deg=float(elevator[history].mean()),
-        beta_fit_rms_deg=float(np.rad2deg(np.mean((fit - measured)**2)**0.5)),
-        beta_mean_cos_sin_rad=coefs.tolist(),
-        rho_kg_m3=air['aero']['air_density'], assumed_nu_m2_s=1.46e-5,
-        span_m=plan['span_length'], root_normal_m=plan['root'][1],
-        camber=wing['section']['built_in_camber'],
-        gain_s=twist['rate_gain'], exponent=twist['span_exponent'],
-        limit_rad=twist['max_dynamic_twist'], sections=sections)
 
 
 def motion(d, phase):

@@ -70,4 +70,4 @@ The kinematic fit uses 32 complete revolutions from 25.122327 to 29.994704 secon
 
 ### Design provenance
 
-The V4 saved A3 airframe, its wing-generator definitions, the wing parts register and the acceptance note were used for geometry. The material estimates come from the V4 modal study, not its 0.06 mm bar thickness. The local owner's input register records the original project paths and hashes; the public snapshot has the airframe, simulation archive and C++ core fingerprints but no private source installation paths. No flightworthiness or physical hardware validation is implied.
+The V4 saved A3 airframe, its wing-generator definitions, the wing parts register and the acceptance note were used for geometry. The material estimates come from the V4 modal study, not its 0.06 mm bar thickness.

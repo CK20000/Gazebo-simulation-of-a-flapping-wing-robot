@@ -100,14 +100,19 @@ ros2 launch ornithopter_sim ornithopter.launch.py model:=mybird model_path:=$PWD
 
 What your model needs and how to correct the mapping: **[import guide](docs/bring_your_own_ornithopter.md)**.
 
-## CFD setup (v3.1)
+## CFD setup (v3.2)
 
 An OpenFOAM v2412 case set for checking the simulator's wake and dynamic-stall model against CFD. It models three
 bird3 wing sections as the real wing is built: a round leading-edge spar and a single flexible fabric sail with an
-open underside, with the sail shape coupled to the air loads. The meshes pass `checkMesh`; **the campaign has not
-been run yet**, so there are no CFD results in this release.
+open underside, with the sail shape coupled to the air loads. The meshes pass `checkMesh`; **the campaign is still
+running**, so there are no final CFD results in this release.
 
 ![Single-surface section meshes](cfd/single-surface/sections.png)
+
+v3.2 adds speed improvements (fewer MPI ranks, a capped higher Courant target, lighter pressure iterations, local mesh fixes),
+a warm start from the coarse result, pause-and-continue, a live browser monitor and an optional Windows GPU watcher
+that pauses the CFD while a game runs. **[Illustrated OpenFOAM guide (PDF)](cfd/single-surface/Bird3-OpenFOAM-Guide.pdf)**: what
+OpenFOAM is, the equations, the mesh, the moving sail and how this setup works.
 
 Setup, assumptions and run instructions: **[cfd/single-surface/README.md](cfd/single-surface/README.md)**.
 
@@ -122,7 +127,8 @@ Setup, assumptions and run instructions: **[cfd/single-surface/README.md](cfd/si
 | [docs/ros2_gazebo.md](docs/ros2_gazebo.md) | ROS 2 / Gazebo build, launch, topics |
 | [ros2/gui/README.md](ros2/gui/README.md) | the flight lab panel |
 | [docs/wing_design.md](docs/wing_design.md) | wing sections, twist, jointed wings |
-| [cfd/single-surface/README.md](cfd/single-surface/README.md) | OpenFOAM single-surface flexible-sail setup (not run yet) |
+| [cfd/single-surface/README.md](cfd/single-surface/README.md) | OpenFOAM single-surface flexible-sail setup (campaign not finished) |
+| [cfd/single-surface/Bird3-OpenFOAM-Guide.pdf](cfd/single-surface/Bird3-OpenFOAM-Guide.pdf) | illustrated guide to OpenFOAM and this CFD setup |
 | [RELEASE_NOTES.md](RELEASE_NOTES.md) | what changed from v2 |
 
 ## Layout

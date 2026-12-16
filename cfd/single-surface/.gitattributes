@@ -1,0 +1,4 @@
+# Preserve hashes and Linux/OpenFOAM input line endings in every checkout.
+* -text
+*.png binary
+*.pdf binary

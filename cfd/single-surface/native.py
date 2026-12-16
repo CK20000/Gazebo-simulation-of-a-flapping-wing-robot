@@ -152,19 +152,37 @@ def quantile(values,q):
     return float(np.quantile(np.asarray(values,dtype=float),q))
 
 
+def force_ready(t):
+    # All six prepared 0/U files impose the full freestream from t=0.
+    # The moving-wall startup is impulsive. Exclude the initial interval
+    # through the first campaign.epochs() checkpoint, not a fixed number
+    # of steps or a fresh grace period on each continuation.
+    return t * FREQ > 1.0 / 128 + 1.e-9
+
+
+def force_excursion(row):
+    return force_ready(row['t']) and (abs(row['CL']) > 30 or abs(row['CT']) > 30)
+
+
 def window(rows,cfg):
-    # Changes in force, not force sign, discriminate an oscillation from a jump.
-    force = np.array([[a['CL'],a['CT']] for a in rows])
-    delta = np.linalg.norm(np.diff(force,axis=0),axis=1)
-    curve = np.linalg.norm(np.diff(force,n=2,axis=0),axis=1)
+    # Preserve all rows for fluid, mesh and coupling checks. Never take
+    # a force difference across the startup boundary.
+    force = np.array([[row['CL'], row['CT']] for row in rows if force_ready(row['t'])])
+    peak = increment = curvature = None
+    if len(force):
+        peak = float(np.abs(force).max())
+    if len(force) >= 2:
+        increment = quantile(np.linalg.norm(np.diff(force, axis=0), axis=1), .95)
+    if len(force) >= 3:
+        curvature = quantile(np.linalg.norm(np.diff(force, n=2, axis=0), axis=1), .95)
     metrics=dict(first_s=rows[0]['t'],last_s=rows[-1]['t'],n=len(rows),
                  p95=quantile([a['p'] for a in rows],.95),
                  U95=quantile([a['vel'] for a in rows],.95),
                  Co_peak=max(a['co'] for a in rows),
                  abs_global_peak=max(a['cont'] for a in rows),
                  final_outer_U_initial95=quantile([a['initU'] for a in rows],.95),
-                 force_increment95=quantile(delta,.95),force_curvature95=quantile(curve,.95),
-                 force_peak=float(np.abs(force).max()),p_iterations95=quantile([a['pit'] for a in rows],.95))
+                 force_samples=len(force), force_increment95=increment, force_curvature95=curvature,
+                 force_peak=peak, p_iterations95=quantile([a['pit'] for a in rows],.95))
     metrics.update(
         fsi95_m=quantile([a['fsi'] for a in rows],.95),
         motion_peak_m=max(a['motion_step'] for a in rows),
@@ -174,12 +192,16 @@ def window(rows,cfg):
     )
     bad = (metrics['fsi95_m']>5e-6 or metrics['p95']>4*cfg['pFinal'] or metrics['U95']>4*cfg['UFinal'] or
            metrics['abs_global_peak']>1.e-5 or metrics['Co_peak']>cfg['maxCo']*1.4 or
-           metrics['force_increment95']>.25 or metrics['force_curvature95']>.16 or
-           metrics['final_outer_U_initial95']>.005 or metrics['force_peak']>12)
+           metrics['final_outer_U_initial95']>.005 or
+           (increment is not None and increment > .25) or
+           (curvature is not None and curvature > .16) or
+           (peak is not None and peak > 12))
     smooth = (metrics['fsi95_m']<1.e-6 and metrics['p95']<=1.1*cfg['pFinal'] and metrics['U95']<=1.1*cfg['UFinal'] and
               metrics['Co_peak']<=1.16*cfg['maxCo'] and metrics['abs_global_peak']<1.e-6 and
-              metrics['force_increment95']<.10 and metrics['force_curvature95']<.06 and
-              metrics['final_outer_U_initial95']<.001 and metrics['force_peak']<8.)
+              metrics['final_outer_U_initial95']<.001 and
+              (increment is None or increment < .10) and
+              (curvature is None or curvature < .06) and
+              (peak is None or peak < 8.))
     return dict(metrics,quality='unstable' if bad else 'stable' if smooth else 'watch')
 
 
@@ -195,7 +217,7 @@ def halt(proc):
         proc.wait()
 
 
-def solve(folder, cfg, begin, target, dt, spacing, tag, reason):
+def solve(folder, cfg, begin, target, dt, spacing, tag, reason, continuation=None):
     name=folder.name
     job=folder/'history'/tag
     job.mkdir(parents=True,exist_ok=False)
@@ -220,10 +242,14 @@ def solve(folder, cfg, begin, target, dt, spacing, tag, reason):
     peak=0.
     last_dt=dt
     current={}
-    rows=deque(maxlen=48)
+    carry = continuation or {}
+    already = int(carry.get('count', 0))
+    requested = False
+    trigger = folder / 'bird3StopAtWrite'
+    rows = deque(carry.get('rows', ()), maxlen=48)
     tail=deque(maxlen=50)
-    samples=[]
-    bad=0
+    samples=list(carry.get('samples', ()))
+    bad=int(carry.get('bad', 0))
     why=''
     ended=False
     ranks_seen=0
@@ -234,7 +260,12 @@ def solve(folder, cfg, begin, target, dt, spacing, tag, reason):
                             stdout=subprocess.PIPE,stderr=subprocess.STDOUT,stdin=subprocess.DEVNULL,
                             start_new_session=True,text=True,errors='replace')
     try:
-        with gzip.open(job/'solver.log.gz','wt',compresslevel=1) as log, (job/'steps.csv').open('w') as series:
+        # Carry over the last two assessments for the original post-interval controller.
+        if samples:
+            with (job/'monitor.jsonl').open('a') as check:
+                for score in samples:
+                    check.write(json.dumps(dict(score, carried=True))+'\n')
+        with gzip.open(job/'solver.log.gz' ,'wt',compresslevel=1) as log, (job/'steps.csv').open('w') as series:
             fields=['t','dt','co','p','vel','initU','pit','cont','outer','CL','CT',
                     'hem_m','bow_m','skew_m','roll_m','fsi','motion_step',
                     'Q_hem','Q_bow','Q_skew','Q_roll','meshCo']
@@ -312,15 +343,16 @@ def solve(folder, cfg, begin, target, dt, spacing, tag, reason):
                     why='non-finite solver data'
                     break
                 steps+=1
+                clock_step = steps + already
                 series.write(','.join(str(current[k]) for k in fields)+'\n')
-                if steps>10:
+                if clock_step>10:
                     rows.append(current)
-                if steps>10 and (current['fsi']>5.e-5 or co>2.5*cfg['maxCo'] or current['cont']>5.e-4 or
-                                  abs(current['CL'])>30 or abs(current['CT'])>30 or current['vel']>.05 or
+                if clock_step>10 and (current['fsi']>5.e-5 or co>2.5*cfg['maxCo'] or current['cont']>5.e-4 or
+                                  force_excursion(current) or current['vel']>.05 or
                                   current['p']>.10 or last_dt<1.e-11):
                     why='divergence: Co, continuity, force, timestep or linear solver excursion'
                     break
-                if steps%24==0 and len(rows)>=14:
+                if clock_step%24==0 and len(rows)>=14:
                     scores=window(list(rows),cfg)
                     samples.append(scores)
                     with (job/'monitor.jsonl').open('a') as check:
@@ -329,7 +361,7 @@ def solve(folder, cfg, begin, target, dt, spacing, tag, reason):
                     if bad>=2:
                         why='divergence: consecutive unstable windows'
                         break
-                if steps==1 or steps%24==0 or time.monotonic()-step_watch>15:
+                if steps==1 or clock_step%24==0 or time.monotonic()-step_watch>15:
                     status.update(stage='solving',steps=steps,beat=t*FREQ,time_s=t,Co=co,
                                   dt=last_dt,latest=samples[-1] if samples else None,
                                   hem_mm=current['hem_m']*1000,bow_mm=current['bow_m']*1000,
@@ -339,9 +371,15 @@ def solve(folder, cfg, begin, target, dt, spacing, tag, reason):
                     series.flush()
                     log.flush()
                     step_watch=time.monotonic()
-                    if STOP.exists():
+                if not requested and STOP.exists():
+                    if continuation is None:
                         why='operator stop'
                         break
+                    # Do not break the log pipe. Let the solver itself complete
+                    # the next step, write all ranks and the sail, then emit End.
+                    atomic(trigger, 'action=writeNow\n')
+                    requested = True
+                    event('pause_requested', name, t, segment=tag, action_type='writeNow')
                 current={}
     except BaseException:
         atomic(job/'exception.log',traceback.format_exc())
@@ -354,12 +392,16 @@ def solve(folder, cfg, begin, target, dt, spacing, tag, reason):
         atomic(job/'latest.log',''.join(tail))
         if (folder/'postProcessing').exists():
             (folder/'postProcessing').rename(job/'postProcessing')
-    if not why and (proc.returncode or not ended or abs(t-target)>1.e-10 or ranks_seen!=RANKS):
+    paused = bool(requested and t < target - 1.e-10)
+    if not why and (proc.returncode or not ended or (not paused and abs(t-target)>1.e-10) or ranks_seen!=RANKS):
         why='incomplete MPI result'
     stats=window(list(rows),cfg) if len(rows)>5 else None
     done=dict(case=name,settings=cfg,start_s=begin,target=target,final_s=t,dt=last_dt,steps=steps,
               elapsed_s=time.monotonic()-begin_wall,reason=why,success=not why,
               exit=proc.returncode,ranks_seen=ranks_seen,peak_Co=peak,tail=stats,utc=now())
+    if continuation is not None and not why:
+        done['operator_pause'] = paused
+        continuation.update(count=already + steps, rows=list(rows), samples=samples[-2:], bad=bad)
     atomic(job/'summary.json',done)
     event('segment_end',name,t,segment=tag,steps=steps,success=not why,reason=why,tail=stats)
     atomic(PROGRESS,dict(status,steps=steps,beat=t*FREQ,time_s=t,utc=now(),stage='checkpoint' if not why else 'stopped',reason=why))
