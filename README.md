@@ -8,6 +8,11 @@ Gazebo model that fly.
 The physics include blade-element wings, an unsteady vortex wake, dynamic stall, gusts and turbulence, a battery,
 and a motor-driven linkage with hinge springs.
 
+![Simulated bird3 ornithopter flying curved paths in Gazebo](docs/images/bird3_curved_flight.webp)
+
+*Simulation of the bird3 ornithopter flying curved paths in Gazebo, shown at about 60 % of real-time speed. This is not a
+flight of real hardware.*
+
 ![Flight lab panel, bird3 in level flight](results/qt_panel/flight_lab.png)
 
 > **Simulation only.** Aerodynamic, motor and battery values are estimates. Nothing here has been checked against
