@@ -151,6 +151,10 @@ Setup, assumptions and run instructions: **[cfd/single-surface/README.md](cfd/si
 - Not verified: any physical flight. The wake can produce induced-velocity spikes when wings flap fast at low
   speed; bird3 uses a 3 m/s cap, other airframes may need the same setting.
 
+## How it was made
+
+The project, its model and v1 were created and written by the author. Later versions (v2 and v3) were developed from that original work under the author's direction, with most of the code written by AI coding agents.
+
 ## License
 
 Apache-2.0 (`LICENSE`, `NOTICE`). In `cfd/single-surface/` the OpenFOAM motion extension and its build script are
